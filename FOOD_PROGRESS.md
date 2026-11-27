@@ -1,0 +1,27 @@
+# Food integration progress
+
+## Checkpoint
+
+The pre-integration code is recoverable at local Git tag `checkpoint/pre-food-fda52f0` (commit `fda52f0`). The working tree was clean before work began. Work stays on `main` as previously requested by the owner.
+
+## Architecture and decisions
+
+ASCEND is a static GitHub Pages site. `index.html` contains all existing page shells, CSS, and JavaScript. Browser data uses prefixed localStorage keys; journal attachments use IndexedDB. Cloud backup serializes a version 1 envelope with `ASCEND-v3` payload into the private `ASCEND-Data` repository through the browser. Existing data formats and the original five pages must remain readable. Food data will be an optional `food` field in that payload, with safe defaults for older backups. Food photographs will be compressed or ephemeral, never sent to Open Food Facts.
+
+Open Food Facts search uses the CORS-enabled Search-a-licious `/search` API. Search results contain product previews; choosing one fetches its full nutrition data from the CORS-enabled product API. Requests are throttled and cached. Browser JavaScript cannot set a custom User-Agent header. No private product is uploaded to Open Food Facts.
+
+## Completed
+
+- Inspected existing pages, navigation, storage, backups, and conflict handling.
+- Checked official Open Food Facts, ZXing, and Tesseract.js documentation.
+- Built the Food diary, product library, public search, barcode lookup, camera and image scanner, label OCR, recipe builder, nutrition targets, statistics and responsive UI.
+- Integrated Food with local backup, import, cloud payloads, digest comparisons, conflict resolution, and safe defaults for older backups.
+- Added pure calculation tests, browser UI tests, real English and German OCR fixtures, a live browser API check, and existing dashboard regression checks.
+- Verified the real public search and product-detail endpoints from a browser, inspected the Food page at phone width, and reran the existing GitHub sync regression test successfully (one simulated drag attempt was flaky, passing on rerun).
+- Final local checks passed: calculation and parser tests, Food browser workflow at five viewport widths, real English/German OCR, simulated camera denial and stream cleanup, live API browser access, existing GitHub sync regression, JavaScript syntax, and Git whitespace validation.
+
+## Remaining
+
+- Publish the completed integration on `main` and verify GitHub Pages.
+- Camera hardware and varied real-world nutrition labels require testing on a phone; the camera and OCR paths have manual entry fallbacks.
+- Optional AI recognition needs a separately deployed, access-controlled proxy and credentials. It is not configured; local Tesseract OCR is the primary working path.

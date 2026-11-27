@@ -2,6 +2,14 @@
 
 This is an **upgrade of the existing ASCEND v10 dashboard**, not a replacement. The Daily Tracker remains the homepage; the Journal, Fitness Tracker, Goal Tracker, Affirmations, mobile navigation, and glass styling are preserved. The Vision Board has been removed.
 
+## Food and nutrition
+
+The Food page provides a daily diary with Breakfast, Lunch, Dinner, and Snacks; per-entry quantities and nutrition snapshots; private saved products; reusable meals and recipes; daily nutrition targets; and history statistics. Search uses [Open Food Facts Search-a-licious](https://search.openfoodfacts.org/) and retrieves full product details when selected. Barcode lookup also works by typing a code. Camera scanning uses ZXing and nutrition-label recognition uses Tesseract.js with English and German language data, loaded only when needed. You can always enter details manually. Product photos are compressed before saving; label photos used for recognition are temporary and never sent to Open Food Facts.
+
+Food entries and products stay in local browser storage and are included in ASCEND export/import and the existing private cloud backup. Older backups without Food load with an empty Food diary. Search previews are cached on this device for seven days; public product data can be incomplete, so check the package before logging. Search and OCR need an internet connection; saved foods and diary entries work offline. The camera requires browser permission and a secure origin, which GitHub Pages provides. Barcode camera behavior and varied real package labels still need verification on a physical phone.
+
+To check the integration locally: `node tests/food_core_test.js`, `python tests/food_ui_test.py`, `python tests/food_ocr_test.py`, `python tests/food_camera_test.py`, and `python tests/mock_github_test.py`. `python tests/food_live_api_test.py` checks current public API access from a browser and requires internet. [OPTIONAL_AI.md](OPTIONAL_AI.md) describes the security requirements for a future external fallback; none is configured.
+
 The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation; "Checked today" counts reminders currently checked, so unchecking lowers it. Hold and drag a reminder, goal, or workout day to reorder it; the order is saved locally and included in backups and cloud sync. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
 
 ## 1. Create two separate repositories

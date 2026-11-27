@@ -402,6 +402,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 .workout-tab.reorder-item.sort-held{transform:scale(1.025)}
 #workoutDayLimit:after{content:' · Hold a day to reorder';color:#a5bad4;font-weight:500}
 </style>
+<link rel="stylesheet" href="food.css">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -420,6 +421,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <symbol id="i-edit" viewbox="0 0 24 24"><path d="m4 20 4-.9L20 7l-3-3L4.9 16 4 20Z"></path></symbol>
 <symbol id="i-close" viewbox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"></path></symbol>
 <symbol id="i-paperclip" viewbox="0 0 24 24"><path d="M8 12.5 15 5.5a4 4 0 0 1 5.7 5.7l-9.2 9.2a6 6 0 0 1-8.5-8.5l9-9"></path></symbol>
+<symbol id="i-food" viewbox="0 0 24 24"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3c-3 2-4 6-4 10h5V3h-1ZM19 13v8"></path></symbol>
 </svg>
 <div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">✦</div>ASCEND </div>
@@ -427,6 +429,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <button class="nav-btn active" data-page="daily"><svg><use href="#i-bell"></use></svg> Daily Tracker</button>
 <button class="nav-btn" data-page="journal"><svg><use href="#i-book"></use></svg> Journal</button>
 <button class="nav-btn" data-page="fitness"><svg><use href="#i-fitness"></use></svg> Fitness Tracker</button>
+<button class="nav-btn" data-page="food"><svg><use href="#i-food"></use></svg> Food</button>
 <button class="nav-btn" data-page="goals"><svg><use href="#i-target"></use></svg> Goal Tracker</button>
 <button class="nav-btn" data-page="affirmations"><svg><use href="#i-sparkle"></use></svg> Affirmations</button>
 </nav>
@@ -484,12 +487,13 @@ button,input,select,textarea,label{touch-action:manipulation}
 <div class="glass panel"><div class="panel-header"><h2>ADD A MILESTONE</h2></div><form class="goal-add" id="goalForm"><input class="field" id="newGoal" maxlength="200" placeholder="What will you accomplish?" required=""/><input aria-label="Optional due date" class="field date" id="goalDue" type="date"/><button class="btn btn-primary" type="submit"><svg><use href="#i-plus"></use></svg> Add goal</button></form></div>
 <div class="glass panel"><div class="panel-header"><h2>YOUR CHECKLIST</h2><small class="reorder-hint">Hold and drag to reorder</small><small class="visually-quiet-hidden" id="goalDoneCount">0 completed</small></div><div class="goal-list" id="goalList"></div></div>
 </section>
+<section class="page" id="page-food"><div id="foodRoot"></div></section>
 <section class="page" id="page-affirmations">
 <div class="page-head"><div><h1>Daily Affirmations<span>.</span></h1></div></div>
 <div class="affirm-layout"><div class="glass affirm-card"><span class="quote-mark">“</span><div aria-live="polite" class="affirm-text" id="affirmation">I am building the life I want, one choice at a time.</div><div class="affirm-tag" id="affirmGoal">ALL GOALS</div></div><div class="affirm-controls"><select aria-label="Affirmation category" class="field" id="affirmFilter"><option value="all">All 11 goals</option></select><button class="btn btn-primary" id="randomAffirm"><svg><use href="#i-sparkle"></use></svg> New affirmation</button><button class="btn btn-outline" id="copyAffirm"><svg><use href="#i-copy"></use></svg> Copy</button></div></div>
 </section>
 </main></div>
-<nav aria-label="Mobile navigation" class="mobile-nav"><button class="active" data-page="daily"><svg><use href="#i-bell"></use></svg>Today</button><button data-page="journal"><svg><use href="#i-book"></use></svg>Journal</button><button data-page="fitness"><svg><use href="#i-fitness"></use></svg>Fitness</button><button data-page="goals"><svg><use href="#i-target"></use></svg>Goals</button><button data-page="affirmations"><svg><use href="#i-sparkle"></use></svg>Affirm</button></nav>
+<nav aria-label="Mobile navigation" class="mobile-nav"><button class="active" data-page="daily"><svg><use href="#i-bell"></use></svg>Today</button><button data-page="journal"><svg><use href="#i-book"></use></svg>Journal</button><button data-page="fitness"><svg><use href="#i-fitness"></use></svg>Fitness</button><button data-page="food"><svg><use href="#i-food"></use></svg>Food</button><button data-page="goals"><svg><use href="#i-target"></use></svg>Goals</button><button data-page="affirmations"><svg><use href="#i-sparkle"></use></svg>Affirm</button></nav>
 <div aria-live="polite" class="toast" id="toast"></div>
 
 <div id="cloudDialog" class="cloud-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cloudTitle" aria-hidden="true">
@@ -514,6 +518,7 @@ button,input,select,textarea,label{touch-action:manipulation}
     <label class="cloud-merge-label">Daily Tracker<select id="cloudMergedailyTasks" class="cloud-select"><option value="local">This device</option><option value="cloud">Cloud</option></select></label>
     <label class="cloud-merge-label">Goals<select id="cloudMergegoals" class="cloud-select"><option value="local">This device</option><option value="cloud">Cloud</option></select></label>
     <label class="cloud-merge-label">Fitness Tracker<select id="cloudMergeworkouts" class="cloud-select"><option value="local">This device</option><option value="cloud">Cloud</option></select></label>
+    <label class="cloud-merge-label">Food<select id="cloudMergefood" class="cloud-select"><option value="local">This device</option><option value="cloud">Cloud</option></select></label>
     <label class="cloud-merge-label">Journal + attachments<select id="cloudMergejournal" class="cloud-select"><option value="local">This device</option><option value="cloud">Cloud</option></select></label>
    </div>
    <div class="cloud-buttons"><button id="cloudChooseRemote" class="btn btn-primary" type="button">Use Cloud</button><button id="cloudChooseLocal" class="btn btn-quiet" type="button">Keep Local &amp; Upload</button><button id="cloudChooseMerge" class="btn btn-quiet" type="button">Resolve Selected</button></div>
@@ -547,6 +552,8 @@ const mondayOf = (d) => {let x = typeof d === 'string' ? parseDate(d) : new Date
 const shiftDate = (s,n) => {let d=parseDate(s);d.setDate(d.getDate()+n);return localISO(d);};
 function read(key, fallback){try{let raw=localStorage.getItem('ascend-v3-'+key);return raw?JSON.parse(raw):fallback;}catch(e){return fallback;}}
 function save(key, value){try{localStorage.setItem('ascend-v3-'+key,JSON.stringify(value));if(typeof cloudSyncEngine!=='undefined'&&cloudSyncEngine)cloudSyncEngine.localChanged(key);return true;}catch(e){notify('Browser storage unavailable or full. Export a backup.');return false;}}
+function normalizeFoodState(value){const x=value&&typeof value==='object'&&!Array.isArray(value)?value:{};return {products:Array.isArray(x.products)?x.products:[],entries:Array.isArray(x.entries)?x.entries:[],meals:Array.isArray(x.meals)?x.meals:[],goals:x.goals&&typeof x.goals==='object'?x.goals:{kcal:{enabled:true,target:1600},protein:{enabled:true,target:140}},preferences:x.preferences&&typeof x.preferences==='object'?x.preferences:{}};}
+let foodState=normalizeFoodState(read('food',null));
 let toastTimer;
 function notify(message){let t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
 function node(tag, className, text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
@@ -555,9 +562,9 @@ function withIcon(text,key,cls='btn btn-outline btn-small'){let b=button(text,cl
 function safeRender(name,fn){try{fn();}catch(err){console.error(name+' render error:',err);notify(name+' could not load. Other pages still work.');}}
 
 // Navigation deliberately uses static page shells. An individual page failure cannot blank the others.
-const pageNames=['daily','journal','fitness','goals','affirmations'];
+const pageNames=['daily','journal','fitness','food','goals','affirmations'];
 let pageName='daily';
-function navigate(next){if(!pageNames.includes(next))return;pageName=next;document.querySelectorAll('section.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+next));document.querySelectorAll('[data-page]').forEach(btn=>{let on=btn.dataset.page===next;btn.classList.toggle('active',on);btn.setAttribute('aria-current',on?'page':'false');});closeDialog(false);document.querySelector('.main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});if(next==='daily')safeRender('Daily Tracker',renderDaily);}
+function navigate(next){if(!pageNames.includes(next))return;pageName=next;document.querySelectorAll('section.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+next));document.querySelectorAll('[data-page]').forEach(btn=>{let on=btn.dataset.page===next;btn.classList.toggle('active',on);btn.setAttribute('aria-current',on?'page':'false');});closeDialog(false);document.querySelector('.main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});if(next==='daily')safeRender('Daily Tracker',renderDaily);if(next==='food'&&typeof renderFood==='function')safeRender('Food',renderFood);}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('dateLabel').textContent=formatDate(new Date());
 
@@ -854,10 +861,10 @@ function exportBlob(name,blob){let u=URL.createObjectURL(blob);const a=node('a')
 async function blobToDataUrl(blob){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});}
 async function dataUrlBlob(value){let res=await fetch(value);return await res.blob();}
 $('backupBtn').addEventListener('click',async()=>{const files=[];for(const e of entries)for(const info of e.attachments||[]){try{let rec=await fileGet(info.id);if(rec?.blob)files.push({...info,data:await blobToDataUrl(rec.blob)});}catch(err){}}
- const backup={format:'ASCEND-v3',exported:new Date().toISOString(),journal:entries,goals:goalItems,workouts,dailyTasks:dailyItems,files};exportBlob('ASCEND_backup_'+localISO(new Date())+'.json',new Blob([JSON.stringify(backup)],{type:'application/json'}));notify('Dashboard backup exported.');});
+ const backup={format:'ASCEND-v3',exported:new Date().toISOString(),journal:entries,goals:goalItems,workouts,dailyTasks:dailyItems,food:foodState,files};exportBlob('ASCEND_backup_'+localISO(new Date())+'.json',new Blob([JSON.stringify(backup)],{type:'application/json'}));notify('Dashboard backup exported.');});
 $('importBtn').addEventListener('click',()=>$('backupInput').click());
 $('backupInput').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{let data=JSON.parse(await file.text());if(data?.app==='ASCEND'&&data.schemaVersion===1&&data.payload)data=cloudValidateEnvelope(data).payload;if(!data||data.format!=='ASCEND-v3'||!Array.isArray(data.journal)||!Array.isArray(data.goals)||typeof data.workouts!=='object')throw new Error('Unrecognized backup');if(!confirm('Restore this backup? It will replace the saved journal, workouts, goals and reminders included in that backup.'))return;
-  entries=data.journal;goalItems=data.goals;workouts=data.workouts;restoreWorkoutPlan();if(Array.isArray(data.dailyTasks)){dailyItems=data.dailyTasks;save('dailyTasks',dailyItems);}save('journal',entries);save('goals',goalItems);save('workouts',workouts);let fileFailures=0;for(const rec of data.files||[]){try{let blob=await dataUrlBlob(rec.data);await filePut({id:rec.id,name:rec.name,size:rec.size,type:rec.type,blob});}catch(error){fileFailures++;}}resetJournal();renderJournal();renderWorkout();renderGoals();renderDaily();notify(fileFailures?'Restored, but some attachments failed.':'Backup restored successfully.');}
+  entries=data.journal;goalItems=data.goals;workouts=data.workouts;restoreWorkoutPlan();foodState=normalizeFoodState(data.food);if(Array.isArray(data.dailyTasks)){dailyItems=data.dailyTasks;save('dailyTasks',dailyItems);}save('journal',entries);save('goals',goalItems);save('workouts',workouts);save('food',foodState);let fileFailures=0;for(const rec of data.files||[]){try{let blob=await dataUrlBlob(rec.data);await filePut({id:rec.id,name:rec.name,size:rec.size,type:rec.type,blob});}catch(error){fileFailures++;}}resetJournal();renderJournal();renderWorkout();renderGoals();renderDaily();if(typeof renderFood==='function')renderFood();notify(fileFailures?'Restored, but some attachments failed.':'Backup restored successfully.');}
  catch(error){console.error(error);notify('That file is not a valid ASCEND backup.');}finally{e.target.value='';}});
 
 // Initialize each module separately so any one error is contained.
@@ -961,7 +968,7 @@ function cloudDigestPayload(x){
   if(item.done&&item.nextAt&&Number(item.nextAt)<=Date.now())return {...item,done:false,nextAt:null};
   return item;
  });
- return JSON.stringify({journal:p.journal,goals:p.goals,workouts:orderedWorkouts,dailyTasks,files:[...(p.files||[])].sort((a,b)=>a.id.localeCompare(b.id))});
+ return JSON.stringify({journal:p.journal,goals:p.goals,workouts:orderedWorkouts,dailyTasks,food:normalizeFoodState(p.food),files:[...(p.files||[])].sort((a,b)=>a.id.localeCompare(b.id))});
 }
 async function cloudCollectLocal(){
  const files=[];const ids=new Set();
@@ -971,14 +978,14 @@ async function cloudCollectLocal(){
   if(!record?.blob)throw new CloudRequestError('Missing journal attachment: '+a.name+'. Nothing was uploaded.');
   const data=await blobToDataUrl(record.blob);files.push({id:a.id,name:a.name,size:a.size,type:a.type,data});
  }}
- return {format:'ASCEND-v3',exported:new Date().toISOString(),journal:structuredClone(entries),goals:structuredClone(goalItems),workouts:structuredClone(workouts),dailyTasks:structuredClone(dailyItems),files};
+ return {format:'ASCEND-v3',exported:new Date().toISOString(),journal:structuredClone(entries),goals:structuredClone(goalItems),workouts:structuredClone(workouts),dailyTasks:structuredClone(dailyItems),food:structuredClone(foodState),files};
 }
-function cloudSummary(data){return `${data.dailyTasks.length} reminders · ${data.goals.length} goals · ${data.journal.length} entries · ${Object.keys(data.workouts).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).length} training weeks`;}
+function cloudSummary(data){return `${data.dailyTasks.length} reminders · ${data.goals.length} goals · ${data.journal.length} entries · ${normalizeFoodState(data.food).entries.length} food logs · ${Object.keys(data.workouts).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).length} training weeks`;}
 function cloudConflict(remote,source='latest'){
  cloud.candidate=remote;cloud.candidateSource=source;cloud.needsAttention=true;
  cloudShowStatus('Conflict','Cloud and local data differ. Choose which version to keep.');
  $('cloudConflict').classList.remove('hidden');
- const local={dailyTasks:dailyItems,goals:goalItems,journal:entries,workouts};
+ const local={dailyTasks:dailyItems,goals:goalItems,journal:entries,workouts,food:foodState};
  $('cloudLocalSummary').textContent=cloudSummary(local);
  $('cloudRemoteSummary').textContent=cloudSummary(remote.data.payload);
  $('cloudRemoteDate').textContent=remote.data.updatedAt?new Date(remote.data.updatedAt).toLocaleString():'Unknown date';
@@ -1068,23 +1075,23 @@ async function cloudApplyPayload(data){
  const attachments=[];
  for(const f of data.files||[]){let blob;try{blob=await dataUrlBlob(f.data);}catch{throw new CloudRequestError('Could not decode cloud attachment '+f.name);}
   attachments.push({id:f.id,name:f.name,size:f.size,type:f.type,blob});}
- const old={journal:entries,goals:goalItems,workouts:workouts,dailyTasks:dailyItems};
+ const old={journal:entries,goals:goalItems,workouts:workouts,dailyTasks:dailyItems,food:foodState};
  const priorFiles=[];for(const f of attachments){let previous=null;try{previous=await fileGet(f.id);}catch{}priorFiles.push({id:f.id,previous});}
  cloud.paused=true;
  try{
   for(const f of attachments)await filePut(f);
-  const newState={journal:structuredClone(data.journal),goals:structuredClone(data.goals),workouts:structuredClone(data.workouts),dailyTasks:structuredClone(data.dailyTasks)};
+  const newState={journal:structuredClone(data.journal),goals:structuredClone(data.goals),workouts:structuredClone(data.workouts),dailyTasks:structuredClone(data.dailyTasks),food:normalizeFoodState(structuredClone(data.food))};
   for(const [key,val] of Object.entries(newState)){
    if(!save(key,val))throw new CloudRequestError('Local storage is full. Restore aborted. Export JSON and free browser space.');
   }
-   entries=newState.journal;goalItems=newState.goals;workouts=newState.workouts;restoreWorkoutPlan();dailyItems=newState.dailyTasks;
-  resetJournal();safeRender('Journal',renderJournal);safeRender('Fitness',renderWorkout);safeRender('Goals',renderGoals);safeRender('Daily',renderDaily);
+   entries=newState.journal;goalItems=newState.goals;workouts=newState.workouts;restoreWorkoutPlan();dailyItems=newState.dailyTasks;foodState=newState.food;
+  resetJournal();safeRender('Journal',renderJournal);safeRender('Fitness',renderWorkout);safeRender('Goals',renderGoals);safeRender('Daily',renderDaily);if(typeof renderFood==='function')safeRender('Food',renderFood);
  }catch(err){
   // Roll back all four existing storage keys and any attachment replacements on failure.
   for(const [key,value] of Object.entries(old)){try{localStorage.setItem('ascend-v3-'+key,JSON.stringify(value));}catch{}}
-   entries=old.journal;goalItems=old.goals;workouts=old.workouts;restoreWorkoutPlan();dailyItems=old.dailyTasks;
+   entries=old.journal;goalItems=old.goals;workouts=old.workouts;restoreWorkoutPlan();dailyItems=old.dailyTasks;foodState=old.food;
   for(const item of priorFiles){try{if(item.previous)await filePut(item.previous);else await fileDelete(item.id);}catch{}}
-  safeRender('Journal',renderJournal);safeRender('Fitness',renderWorkout);safeRender('Goals',renderGoals);safeRender('Daily',renderDaily);
+  safeRender('Journal',renderJournal);safeRender('Fitness',renderWorkout);safeRender('Goals',renderGoals);safeRender('Daily',renderDaily);if(typeof renderFood==='function')safeRender('Food',renderFood);
   throw new CloudRequestError('Restore failed and previous local data was retained where possible: '+err.message);
  }finally{cloud.paused=false;}
  cloud.serial++;
@@ -1104,7 +1111,7 @@ async function cloudResolve(mode){
   else if(mode==='local')payload=await cloudCollectLocal();
   else{
    const local=await cloudCollectLocal();payload={...local};
-   for(const key of ['dailyTasks','goals','workouts','journal']){if($('cloudMerge'+key).value==='cloud')payload[key]=candidate[key];}
+   for(const key of ['dailyTasks','goals','workouts','journal','food']){if($('cloudMerge'+key).value==='cloud')payload[key]=key==='food'?normalizeFoodState(candidate.food):candidate[key];}
    payload.files=$('cloudMergejournal').value==='cloud'?candidate.files:local.files;
   }
   if(mode==='local'&&!confirm('Replace the current cloud data with this device\'s saved progress?')){cloud.busy=false;cloudShowStatus('Conflict','No data was overwritten.');return;}
@@ -1176,5 +1183,7 @@ cloudShowStatus('Saved Locally');
 if(cloud.config.remember){const savedToken=localStorage.getItem(CLOUD_TOKEN_KEY);if(savedToken){cloud.token=savedToken;cloudConnect().catch(()=>{});}}
 
 </script>
+<script src="food-core.js"></script>
+<script src="food.js"></script>
 </body>
 </html>

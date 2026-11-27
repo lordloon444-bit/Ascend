@@ -1,7 +1,8 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import hashlib,base64,json,time
-html=(Path(__file__).resolve().parents[1]/'index.html').read_text()
+folder=Path(__file__).resolve().parents[1]
+html=(folder/'index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="food.css">','<style>'+(folder/'food.css').read_text(encoding='utf-8')+'</style>').replace('<script src="food-core.js"></script>','<script>'+(folder/'food-core.js').read_text(encoding='utf-8')+'</script>').replace('<script src="food.js"></script>','<script>'+(folder/'food.js').read_text(encoding='utf-8')+'</script>')
 class GitHub:
  def __init__(self):self.files={};self.requests=[];self.failures=0;self.reject=0
  def sha(self,raw):return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
@@ -61,8 +62,8 @@ with sync_playwright() as p:
  print('initial',pc.locator('#page-daily.active').count(),'modal',pc.locator('#cloudOpen').count(),'js_err',errors[:2]);
  assert pc.locator('#page-daily.active').count()==1
  assert pc.locator('#page-vision').count()==0
- assert pc.locator('.side-nav button[data-page]').count()==5
- for target in ['journal','fitness','goals','affirmations','daily']:
+ assert pc.locator('.side-nav button[data-page]').count()==6
+ for target in ['journal','fitness','food','goals','affirmations','daily']:
   pc.locator('.side-nav button[data-page="'+target+'"]').click()
   assert pc.locator('#page-'+target+'.active').count()==1
  pc.locator('.side-nav button[data-page="goals"]').click();pc.locator('#newGoal').fill('Gym consistency')
@@ -202,6 +203,7 @@ with sync_playwright() as p:
  feature.locator('.workout-tab').nth(2).scroll_into_view_if_needed()
  source=feature.locator('.workout-tab').first.bounding_box();target=feature.locator('.workout-tab').nth(2).bounding_box()
  feature.mouse.move(source['x']+source['width']/2,source['y']+source['height']/2);feature.mouse.down();feature.wait_for_timeout(330)
+ assert feature.locator('.workout-tab.sort-held').count()==1,(source,target)
  feature.mouse.move(target['x']+target['width']-3,target['y']+target['height']/2,steps=8);feature.mouse.up()
  assert feature.locator('.workout-tab').nth(2).get_attribute('data-sort-key')==first_key,(source,target,feature.locator('.workout-tab').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.sortKey)'))
  assert feature.evaluate("JSON.parse(localStorage.getItem('ascend-v3-workouts')).__plan[2].key===document.querySelectorAll('.workout-tab')[2].dataset.sortKey")
@@ -222,7 +224,7 @@ with sync_playwright() as p:
  feature.mouse.move(target['x']+target['width']/2,target['y']+target['height']-3,steps=8);feature.mouse.up()
  assert feature.locator('.goal-item').last.get_attribute('data-sort-key')==first_goal
  assert feature.evaluate("JSON.parse(localStorage.getItem('ascend-v3-goals')).some(x=>x.sortOrder===1)")
- assert feature.evaluate("getComputedStyle(document.querySelector('.mobile-nav')).gridTemplateColumns.split(' ').length===5")
+ assert feature.evaluate("getComputedStyle(document.querySelector('.mobile-nav')).gridTemplateColumns.split(' ').length===6")
  feature.locator('.mobile-nav [data-page="affirmations"]').click()
  gap=feature.evaluate("() => document.querySelector('.mobile-nav').getBoundingClientRect().top-document.querySelector('.affirm-controls').getBoundingClientRect().bottom")
  assert 5<=gap<=40,gap
@@ -236,6 +238,15 @@ with sync_playwright() as p:
    changed.dailyTasks.push({id:'elapsed',title:'Elapsed',repeat:'daily',done:true,nextAt:Date.now()-1000,completedAt:Date.now()-86400000});
    const current=structuredClone(changed);current.dailyTasks.at(-1).done=false;current.dailyTasks.at(-1).nextAt=null;
    return cloudDigestPayload(changed)===cloudDigestPayload(current);
+ }""")
+ # Food is included in sync, while older backups without it normalize safely.
+ assert feature.evaluate("""async () => {
+   const base=await cloudCollectLocal(), older=structuredClone(base);
+   delete older.food;
+   if(cloudDigestPayload(base)!==cloudDigestPayload(older))return false;
+   const changed=structuredClone(base);
+   changed.food.entries.push({id:'food-sync-check',date:'2026-11-28',meal:'Lunch',nutrients:{kcal:123}});
+   return cloudDigestPayload(base)!==cloudDigestPayload(changed);
  }""")
  # A restart after a pending local change can upload when the cloud SHA is unchanged.
  repo.files={};repo.requests=[];repo.failures=0;repo.reject=0
