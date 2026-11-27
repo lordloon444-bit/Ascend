@@ -54,14 +54,15 @@ def connect(page):
  page.locator('#cloudOpen').click();page.locator('#cloudOwner').fill('testowner');page.locator('#cloudToken').fill('github_pat_FAKE_NOT_SECRET');page.locator('#cloudConnect').click()
 
 with sync_playwright() as p:
- browser=p.chromium.launch(executable_path='/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None,headless=True,args=['--no-sandbox'])
+ edge=Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
+ browser=p.chromium.launch(executable_path='/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else str(edge) if edge.exists() else None,headless=True,args=['--no-sandbox'])
  pc=browser.new_page(viewport={'width':1440,'height':900});errors=[];pc.on('pageerror',lambda e:errors.append(str(e)))
  init(pc)
  print('initial',pc.locator('#page-daily.active').count(),'modal',pc.locator('#cloudOpen').count(),'js_err',errors[:2]);
  assert pc.locator('#page-daily.active').count()==1
- assert pc.locator('#page-vision .mood-art').count()==11,pc.locator('#page-vision img').count()
- assert pc.locator('.side-nav button[data-page]').count()==6
- for target in ['journal','fitness','goals','affirmations','vision','daily']:
+ assert pc.locator('#page-vision').count()==0
+ assert pc.locator('.side-nav button[data-page]').count()==5
+ for target in ['journal','fitness','goals','affirmations','daily']:
   pc.locator('.side-nav button[data-page="'+target+'"]').click()
   assert pc.locator('#page-'+target+'.active').count()==1
  pc.locator('.side-nav button[data-page="goals"]').click();pc.locator('#newGoal').fill('Gym consistency')
@@ -152,8 +153,36 @@ with sync_playwright() as p:
  third.locator('#cloudChooseRemote').click()
  third.wait_for_function('document.querySelector("#cloudState").textContent==="Synced"',timeout=6000)
  assert any(f['id']=='attached-demo' for f in third.evaluate('window.__restoredFiles'))
+ # Scheduled reminders follow wall-clock weekdays and preserve every check after reactivation.
+ feature=browser.new_page(viewport={'width':390,'height':844});feature.on('pageerror',lambda e:errors.append('feature:'+str(e)));init(feature)
+ assert feature.evaluate("nextScheduledDaily({weekdays:[1],time:'09:00'},new Date(2026,10,29,12).getTime())===new Date(2026,10,30,9).getTime()")
+ feature.locator('#dailyOpenCompose').click();feature.locator('#dailyName').fill('Monday reminder')
+ feature.locator('#dailyRepeat').select_option('schedule');feature.locator('#dailyWeekdays input[value="1"]').check();feature.locator('#dailyTime').fill('09:00')
+ feature.locator('#dailySubmit').click()
+ assert feature.evaluate("dailyItems[0].weekdays.join(',')==='1' && dailyItems[0].time==='09:00' && dailyItems[0].nextAt>Date.now()")
+ feature.evaluate("dailyItems[0].nextAt=Date.now()-1;renderDaily()")
+ feature.locator('#dailyList .daily-check').click();feature.wait_for_timeout(300)
+ feature.locator('#dailyManageToggle').click();feature.locator('#dailyManageList button[aria-label^="Reactivate"]').click()
+ assert feature.evaluate("dailyItems[0].checkHistory.length===1 && !dailyItems[0].done")
+ feature.locator('#dailyList .daily-check').click();feature.wait_for_timeout(300)
+ assert feature.evaluate("dailyItems[0].checkHistory.length===2")
+ assert feature.locator('#dailyCompleted').inner_text()=='2'
+ # Workout labels and exercise templates survive the next training week.
+ feature.locator('.mobile-nav [data-page="fitness"]').click()
+ feature.locator('#workoutDayName').fill('Chest');feature.locator('#workoutDayName').dispatch_event('change')
+ feature.locator('#exerciseList .exercise-title-row input').first.fill('Flat Bench Press')
+ feature.locator('#nextWeek').click()
+ assert feature.locator('#workoutTitle').inner_text()=='Chest'
+ assert feature.locator('#exerciseList .exercise-title-row input').first.input_value()=='Flat Bench Press'
+ for _ in range(3): feature.locator('#addWorkoutDay').click()
+ assert feature.locator('.workout-tab').count()==7
+ assert feature.locator('#addWorkoutDay').is_disabled()
+ feature.on('dialog',lambda d:d.accept())
+ for _ in range(6): feature.locator('#removeWorkoutDay').click()
+ assert feature.locator('.workout-tab').count()==1
+ assert feature.locator('#removeWorkoutDay').is_disabled()
+ assert feature.locator('#page-vision').count()==0
+ assert feature.evaluate("getComputedStyle(document.querySelector('#dailyName')).fontSize")=='16px'
  assert errors==[],errors
- mobile.screenshot(path=str(Path(__file__).resolve().parent/'mobile-cloud-preview.png'))
- pc.screenshot(path=str(Path(__file__).resolve().parent/'desktop-cloud-preview.png'))
  print('PASS all; requests',len(repo.requests),'writes',sum(k=='PUT' for k,u in repo.requests),'errors',errors)
  browser.close()

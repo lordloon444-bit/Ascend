@@ -1,8 +1,8 @@
 # ASCEND · GitHub Pages + Private Cloud Sync
 
-This is an **upgrade of the existing ASCEND v10 dashboard**, not a replacement. The Daily Tracker remains the homepage; the existing Vision Board, Journal, Fitness Tracker, Goal Tracker, Affirmations, animations, mobile navigation, and glass styling are preserved.
+This is an **upgrade of the existing ASCEND v10 dashboard**, not a replacement. The Daily Tracker remains the homepage; the Journal, Fitness Tracker, Goal Tracker, Affirmations, mobile navigation, and glass styling are preserved. The Vision Board has been removed.
 
-The app is fully static: `index.html` contains the existing dashboard, CSS, artwork, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The only new UI is the compact Cloud Backup & Sync panel, opened from the top bar.
+The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
 
 ## 1. Create two separate repositories
 
@@ -48,7 +48,7 @@ Your project URL will be:
 
 `https://YOUR_USERNAME.github.io/ASCEND/`
 
-There are no root-relative asset paths or client-side router redirects: everything loads from this project URL. All artwork stays bundled in `index.html`.
+There are no root-relative asset paths or client-side router redirects: everything loads from this project URL. The page remains self-contained in `index.html`.
 
 ## 3. Create the restricted GitHub data token
 
@@ -113,7 +113,7 @@ ASCEND-Data/       (PRIVATE)
 
 `latest.json` uses a versioned envelope, initially `schemaVersion: 1`, containing the **original `ASCEND-v3` data shape**: `journal`, `goals`, `workouts`, `dailyTasks`, and `files` (journal attachments as Base64 data URLs). This preserves the existing `ascend-v3-*` local-storage keys, existing per-exercise workout records, checkmark states, recurrence settings, and text entries. Journal attachments are still stored in IndexedDB on the device, but are serialized **with their actual bytes** in exported and cloud backups. A missing attachment causes cloud upload to fail rather than silently omitting it.
 
-Vision Board artwork and the 110 affirmation phrases are **already embedded in the website source**, not stored as browser object URLs; they work offline and on every device without extra uploads. The current dashboard does not expose editable vision-board image uploads or persistent affirmation preferences, so there is no additional user-defined state in those modules to migrate. Future storage fields should be added to the schema and migration tests before release.
+The 110 affirmation phrases remain embedded in the website source. The Vision Board and its embedded images have been removed. Workout plan settings are stored within the existing `workouts` backup field, and reminder schedules and check history within `dailyTasks`, so existing backup and cloud payloads remain compatible.
 
 Unsupported future schema versions are rejected rather than guessed. Older plain `ASCEND-v3` JSON exports can still be imported. Cloud restore attempts to retain/roll back previous local values if storage fails.
 
@@ -133,7 +133,7 @@ Because GitHub Contents API reads/writes operate on whole files, ASCEND limits c
 
 ## 8. Tests performed and not performed
 
-Tested locally with Chromium's DOM execution and a mocked GitHub REST API: original page initialization, six-page navigation, local writes, initial upload, GitHub response validation, snapshots, no-change sync without extra commits, cross-device restore and conflict choices, SHA mismatches/HTTP 409, offline state, temporary 503 + retry, backup history, and binary journal attachment serialization and restoration. All test tokens were dummy strings.
+Tested locally with Chromium's DOM execution and a mocked GitHub REST API: original page initialization, five-page navigation, local writes, initial upload, GitHub response validation, snapshots, no-change sync without extra commits, cross-device restore and conflict choices, SHA mismatches/HTTP 409, offline state, temporary 503 + retry, backup history, and binary journal attachment serialization and restoration. All test tokens were dummy strings.
 
 **Not verified against live GitHub:** actual authentication, API CORS/network behavior, live commits, a real Actions deployment, and the published URL. Browser navigation was restricted in the test environment, so the GitHub Pages subpath was reviewed statically: the site uses one self-contained `index.html`, has no absolute asset paths, and doesn't require server routing. Complete a real two-device smoke test after deployment before depending on it as your only backup.
 
