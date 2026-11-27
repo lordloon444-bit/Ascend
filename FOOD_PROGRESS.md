@@ -19,9 +19,9 @@ Open Food Facts search uses the CORS-enabled Search-a-licious `/search` API. Sea
 - Added pure calculation tests, browser UI tests, real English and German OCR fixtures, a live browser API check, and existing dashboard regression checks.
 - Verified the real public search and product-detail endpoints from a browser, inspected the Food page at phone width, and reran the existing GitHub sync regression test successfully (one simulated drag attempt was flaky, passing on rerun).
 - Final local checks passed: calculation and parser tests, Food browser workflow at five viewport widths, real English/German OCR, simulated camera denial and stream cleanup, live API browser access, existing GitHub sync regression, JavaScript syntax, and Git whitespace validation.
+- Published on `main` in commit `78d4f0a`. GitHub Pages deployment succeeded, and the live site passed Food navigation plus real product-name search with 20 results.
 
 ## Remaining
 
-- Publish the completed integration on `main` and verify GitHub Pages.
 - Camera hardware and varied real-world nutrition labels require testing on a phone; the camera and OCR paths have manual entry fallbacks.
 - Optional AI recognition needs a separately deployed, access-controlled proxy and credentials. It is not configured; local Tesseract OCR is the primary working path.
