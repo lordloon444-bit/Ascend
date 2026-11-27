@@ -337,6 +337,58 @@ button,input,select,textarea,label{touch-action:manipulation}
  .weekday-option span{min-width:0}
  .workout-day-edit .btn{margin-left:0}
 }
+.sidebar-section-label{margin:3px 13px 14px;color:#a7b9d4;font-size:10px;font-weight:750;letter-spacing:.19em}
+.page-kicker{margin-bottom:13px;color:#c7d8ef;font-size:10px;font-weight:760;letter-spacing:.18em}
+.page-intro{max-width:590px;margin:12px 0 0;color:#c9d6e9;font-size:13px;line-height:1.55}
+.daily-page-head{align-items:end}
+.daily-primary{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,245px);column-gap:26px;align-items:start;min-height:310px}
+.daily-list-title{grid-column:1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 15px;margin-bottom:16px;border-bottom:1px solid rgba(233,244,255,.18)}
+.daily-list-title h2{margin:0;font-size:21px;letter-spacing:-.035em}
+.daily-list-title span{color:#b6c8df;font-size:11px}
+.daily-primary .daily-list{grid-column:1;grid-row:2}
+.daily-primary .daily-manage{grid-column:1;grid-row:3}
+.daily-primary .daily-overview{grid-column:2;grid-row:1 / span 3;align-self:stretch;display:flex;flex-direction:column;gap:12px;margin:0;padding:18px 20px;border:1px solid rgba(233,244,255,.18);border-radius:18px;background:rgba(9,22,43,.27)}
+.daily-overview-title{color:#bcd0e8;font-size:10px;font-weight:760;letter-spacing:.14em}
+.daily-primary .daily-stats{display:flex;flex-direction:column;gap:0;max-width:none;margin:0}
+.daily-primary .daily-stat,.daily-primary .daily-stat:nth-child(2){display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(233,244,255,.13)}
+.daily-primary .daily-stat .daily-stat-value{order:2;margin:0;font-variant-numeric:tabular-nums}
+.daily-primary .daily-stat .daily-stat-label{order:1;font-size:10px;letter-spacing:.035em;text-transform:none}
+.daily-primary .daily-manage-toggle{width:100%;margin-top:auto}
+.daily-empty{border-style:solid;background:rgba(8,20,40,.17)}
+.workout-plan-controls{justify-content:space-between;gap:18px;padding-top:22px;margin:22px 0 17px;border-top:1px solid rgba(232,244,255,.18)}
+.workout-plan-controls .page-kicker{margin-bottom:5px;font-size:9px}
+.workout-plan-controls h2{margin:0 0 5px;font-size:21px;letter-spacing:-.035em}
+.workout-plan-controls .btn{display:inline-flex;align-items:center;gap:7px}
+.workout-plan-controls .btn svg{width:15px;height:15px}
+.workout-tabs{margin-bottom:23px}
+.workout-tab{min-height:52px}
+.workout-tab.active{background:rgba(225,240,255,.24);border-color:rgba(245,251,255,.75)}
+.workout-day-edit{gap:10px;margin:0 0 20px;padding:13px 15px;border:1px solid rgba(230,243,255,.16);border-radius:14px;background:rgba(8,20,40,.20)}
+.workout-day-edit .field{width:min(250px,100%);min-height:42px}
+@media(max-width:800px){
+ .daily-primary{display:flex;flex-direction:column;min-height:0}
+ .daily-primary .daily-overview{order:0;align-self:stretch;gap:12px;margin:0 0 21px;padding:0 0 17px;border:0;border-bottom:1px solid rgba(233,244,255,.18);border-radius:0;background:none}
+ .daily-overview-title{display:none}
+ .daily-primary .daily-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+ .daily-primary .daily-stat,.daily-primary .daily-stat:nth-child(2){display:block;padding:0;border:0}
+ .daily-primary .daily-stat .daily-stat-value{display:block;margin:0 0 5px}
+ .daily-primary .daily-manage-toggle{width:auto;align-self:flex-end;margin-top:0}
+ .daily-list-title{order:1;align-self:stretch}
+ .daily-primary .daily-list{order:2;align-self:stretch;width:100%}
+ .daily-primary .daily-manage{order:3;align-self:stretch}
+}
+@media(max-width:700px){
+ .page-kicker{margin-bottom:7px;font-size:9px}
+ .page-intro{font-size:12px;margin-top:8px}
+ .daily-page-head{align-items:center}
+ .daily-page-head h1{font-size:clamp(25px,7.4vw,35px)}
+ .daily-list-title h2{font-size:18px}
+ .daily-list-title span{font-size:10px}
+ .workout-plan-controls{align-items:flex-end}
+ .workout-plan-controls h2{font-size:18px}
+ .workout-plan-controls .btn{min-height:40px}
+ .workout-day-edit{padding:12px}
+}
 </style>
 </head>
 <body>
@@ -359,7 +411,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 </svg>
 <div class="app">
 <aside class="sidebar"><div class="brand"><div class="brand-mark">✦</div>ASCEND </div>
-<nav aria-label="Main navigation" class="side-nav">
+<div class="sidebar-section-label">YOUR SPACE</div><nav aria-label="Main navigation" class="side-nav">
 <button class="nav-btn active" data-page="daily"><svg><use href="#i-bell"></use></svg> Daily Tracker</button>
 <button class="nav-btn" data-page="journal"><svg><use href="#i-book"></use></svg> Journal</button>
 <button class="nav-btn" data-page="fitness"><svg><use href="#i-fitness"></use></svg> Fitness Tracker</button>
@@ -370,11 +422,13 @@ button,input,select,textarea,label{touch-action:manipulation}
 <main class="main">
 <header class="topbar"><div class="top-right"><span aria-hidden="true" class="live-dot"></span><span id="dateLabel"></span><div class="top-actions"><button class="topbar-button cloud-open-button" id="cloudOpen" type="button" title="Cloud Backup & Sync" aria-label="Cloud Backup and Sync"><span class="cloud-dot" id="cloudDot" aria-hidden="true"></span><span id="cloudStatusLabel">Saved Locally</span></button><button class="topbar-button" id="backupBtn" title="Export your data"><svg><use href="#i-download"></use></svg><span>Backup</span></button><button class="topbar-button" id="importBtn" title="Import backup"><svg><use href="#i-upload"></use></svg><span>Restore</span></button><input accept=".json,application/json" class="file-input" id="backupInput" type="file"/></div></div></header>
 <section class="page active" id="page-daily">
-<div class="page-head daily-page-head"><h1>Daily Tracker<span>.</span></h1><button class="btn btn-primary daily-add-button" id="dailyOpenCompose" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add reminder</span></button></div>
+<div class="page-head daily-page-head"><div><div class="page-kicker">MAKE ROOM FOR WHAT MATTERS</div><h1>Daily Tracker<span>.</span></h1><p class="page-intro">A clear view of what is ready, what you finished, and what comes next.</p></div><button class="btn btn-primary daily-add-button" id="dailyOpenCompose" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add reminder</span></button></div>
 <div class="glass daily-primary" aria-label="Daily checklist">
+  <div class="daily-list-title"><h2>Up next</h2><span id="dailyListCount">0 reminders ready</span></div>
     <div class="daily-list" id="dailyList" aria-live="polite"></div>
     <div class="daily-manage hidden" id="dailyManage"><h3>FINISHED &amp; SCHEDULED</h3><div class="daily-manage-list" id="dailyManageList"></div></div>
   <div class="daily-overview">
+    <div class="daily-overview-title">YOUR DAY AT A GLANCE</div>
     <div class="daily-stats" aria-label="Reminder summary">
       <div class="daily-stat"><strong class="daily-stat-value" id="dailyReady">0</strong><span class="daily-stat-label">To do</span></div>
       <div class="daily-stat"><strong class="daily-stat-value" id="dailyCompleted">0</strong><span class="daily-stat-label">Checked today</span></div>
@@ -408,7 +462,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <div class="page-head"><div><h1>Fitness Tracker<span>.</span></h1></div></div>
 <div class="fitness-hero"><div class="glass stat"><label>SETS LOGGED</label><strong class="counter" id="statSets">0</strong><small>This training week</small></div><div class="glass stat"><label>WEEKLY VOLUME</label><strong class="counter" id="statVolume">0</strong><small>kg × reps</small></div><div class="glass stat"><label>VS LAST WEEK</label><strong class="counter" id="statDiff">—</strong><small>Total volume</small></div></div>
 <div class="glass panel"><div class="fitness-controls"><div><label class="micro" for="weekPicker">WEEK STARTING</label><input class="field" id="weekPicker" type="date"/></div><div class="row wrap"><button class="btn btn-outline btn-small" id="prevWeek"><svg><use href="#i-chevron"></use></svg> Prev</button><button class="btn btn-outline btn-small" id="currentWeek">This week</button><button class="btn btn-outline btn-small" id="nextWeek">Next <svg style="transform:rotate(180deg)"><use href="#i-chevron"></use></svg></button></div></div>
-<div class="workout-plan-controls"><button class="btn btn-outline btn-small" id="addWorkoutDay" type="button">+ Add workout day</button><span id="workoutDayLimit">4 of 7 days</span></div><div aria-label="Workout days" class="workout-tabs" id="workoutTabs"></div><div class="workout-head"><div><div class="eyebrow visually-quiet-hidden" id="workoutDate">YOUR TRAINING PLAN</div><h2 id="workoutTitle">Push A</h2><p class="visually-quiet-hidden" id="workoutDescription">Compare sets with last week.</p></div><div class="badge" id="workoutSetCount">0 sets logged</div></div><div class="workout-day-edit"><label for="workoutDayName">WORKOUT NAME</label><input class="field" id="workoutDayName" maxlength="50" aria-label="Workout name"><button class="btn btn-quiet btn-small" id="removeWorkoutDay" type="button">Remove day</button></div>
+<div class="workout-plan-controls"><div><div class="page-kicker">YOUR TRAINING PLAN</div><h2>Workout days</h2><span id="workoutDayLimit">4 of 7 days</span></div><button class="btn btn-outline btn-small" id="addWorkoutDay" type="button"><svg><use href="#i-plus"></use></svg>Add workout day</button></div><div aria-label="Workout days" class="workout-tabs" id="workoutTabs"></div><div class="workout-head"><div><div class="eyebrow visually-quiet-hidden" id="workoutDate">YOUR TRAINING PLAN</div><h2 id="workoutTitle">Push A</h2><p class="visually-quiet-hidden" id="workoutDescription">Compare sets with last week.</p></div><div class="badge" id="workoutSetCount">0 sets logged</div></div><div class="workout-day-edit"><label for="workoutDayName">RENAME THIS DAY</label><input class="field" id="workoutDayName" maxlength="50" aria-label="Workout name"><button class="btn btn-quiet btn-small" id="removeWorkoutDay" type="button">Remove day</button></div>
 <div id="exerciseList"></div><div class="fitness-bottom"><button class="btn btn-outline" id="addExercise"><svg><use href="#i-plus"></use></svg>Add exercise</button><button class="btn btn-quiet" id="resetTemplate" title="Restore the suggested exercises for this day">Restore starter exercises</button></div>
 </div>
 </section>
@@ -705,7 +759,8 @@ function renderDaily(){
   let waiting=dailyItems.filter(x=>x.done||(!x.done&&x.nextAt>now)).sort((a,b)=>((a.nextAt??Number.MAX_SAFE_INTEGER)-(b.nextAt??Number.MAX_SAFE_INTEGER)));
  let dayStart=new Date();dayStart.setHours(0,0,0,0);
  $('dailyReady').textContent=String(available.length);
-  $('dailyCompleted').textContent=String(dailyItems.reduce((n,x)=>n+(Array.isArray(x.checkHistory)?x.checkHistory.filter(t=>t>=dayStart.getTime()).length:(x.completedAt>=dayStart.getTime()?1:0)),0));
+  $('dailyListCount').textContent=available.length+' '+(available.length===1?'reminder':'reminders')+' ready';
+  $('dailyCompleted').textContent=String(dailyItems.filter(x=>x.done&&x.completedAt>=dayStart.getTime()).length);
  $('dailyWaiting').textContent=String(waiting.filter(x=>x.nextAt).length);
  const list=$('dailyList');list.replaceChildren();
  if(!available.length){
@@ -793,7 +848,7 @@ const CLOUD_TOKEN_KEY='ascend-cloud-pat';
 const CLOUD_REPO='ASCEND-Data';
 const CLOUD_LATEST='data/latest.json';
 const CLOUD_API_VERSION='2022-11-28';
-const cloudDefaults={owner:'',automatic:true,debounce:10,snapshotHours:24,maxSnapshots:10,remember:false,lastSyncedAt:null};
+const cloudDefaults={owner:'',automatic:true,debounce:10,snapshotHours:24,maxSnapshots:10,remember:false,lastSyncedAt:null,lastSyncedSha:null};
 function safeCloudConfig(){try{const c=JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}');return {...cloudDefaults,...c,remember:Boolean(c.remember)};}catch{return {...cloudDefaults};}}
 const cloud={config:safeCloudConfig(),token:'',connected:false,state:'Saved Locally',message:'',sha:null,remote:null,candidate:null,candidateSource:'latest',pendingSnapshotAt:null,serial:0,paused:false,busy:false,rerun:false,timer:null,retryTimer:null,retries:0,needsAttention:false,historyLoading:false};
 let cloudSyncEngine={localChanged:cloudLocalChanged};
@@ -865,9 +920,23 @@ function cloudValidateEnvelope(obj){
 }
 function cloudDigestPayload(x){
  const p=cloudValidatePayload(x);
-  const normalizedWorkouts=structuredClone(p.workouts);initializeWorkoutPlan(normalizedWorkouts);
-  const orderedWorkouts=Object.fromEntries(Object.keys(normalizedWorkouts).sort().map(key=>[key,normalizedWorkouts[key]]));
-  return JSON.stringify({journal:p.journal,goals:p.goals,workouts:orderedWorkouts,dailyTasks:p.dailyTasks,files:[...(p.files||[])].sort((a,b)=>a.id.localeCompare(b.id))});
+ const normalizedWorkouts=structuredClone(p.workouts),plan=initializeWorkoutPlan(normalizedWorkouts);
+ for(const [week,days] of Object.entries(normalizedWorkouts)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(week)||!days||typeof days!=='object')continue;
+  for(const [key,session] of Object.entries(days)){
+   const template=plan.find(s=>s.key===key)?.exercises;
+   if(!template||!Array.isArray(session)||session.length!==template.length)continue;
+   const untouched=session.every((ex,i)=>ex.id===template[i].id&&ex.name===template[i].name&&Array.isArray(ex.sets)&&ex.sets.length===3&&ex.sets.every(set=>set.weight===''&&set.reps===''));
+   if(untouched)delete days[key];
+  }
+  if(!Object.keys(days).length)delete normalizedWorkouts[week];
+ }
+ const orderedWorkouts=Object.fromEntries(Object.keys(normalizedWorkouts).sort().map(key=>[key,normalizedWorkouts[key]]));
+ const dailyTasks=p.dailyTasks.map(item=>{
+  if(item.done&&item.nextAt&&Number(item.nextAt)<=Date.now())return {...item,done:false,nextAt:null};
+  return item;
+ });
+ return JSON.stringify({journal:p.journal,goals:p.goals,workouts:orderedWorkouts,dailyTasks,files:[...(p.files||[])].sort((a,b)=>a.id.localeCompare(b.id))});
 }
 async function cloudCollectLocal(){
  const files=[];const ids=new Set();
@@ -908,9 +977,11 @@ async function cloudConnect(){
   if(!latest){cloudShowStatus('Saved Locally','Connected. No cloud backup exists yet.');if(cloud.config.automatic)cloudSchedule(1000);}
   else{
    const local=await cloudCollectLocal();
-   if(cloudDigestPayload(local)===cloudDigestPayload(cloud.remote.data.payload)){
-    cloudShowStatus('Synced','Your local and cloud progress match.');cloud.config.lastSyncedAt=new Date().toISOString();cloudConfigSave();
-   }else cloudConflict(cloud.remote);
+    if(cloudDigestPayload(local)===cloudDigestPayload(cloud.remote.data.payload)){
+     cloudShowStatus('Synced','Your local and cloud progress match.');cloud.config.lastSyncedAt=new Date().toISOString();cloud.config.lastSyncedSha=latest.sha;cloudConfigSave();
+    }else if(cloud.config.lastSyncedSha===latest.sha){
+     cloudShowStatus('Saved Locally','This device has changes waiting to sync.');if(cloud.config.automatic)cloudSchedule(1000);
+    }else cloudConflict(cloud.remote);
   }
  }catch(err){cloud.connected=false;cloud.busy=false;cloud.token='';if(!cloud.config.remember)localStorage.removeItem(CLOUD_TOKEN_KEY);cloudShowStatus(err.retryable?'Offline':'Error',err.message||'Could not connect to GitHub.');}
 }
@@ -953,7 +1024,7 @@ async function cloudSync(){
    cloud.sha=nextSha;cloud.remote={sha:nextSha,data:envelope};cloud.pendingSnapshotAt=null;
    if(due){try{await cloudPruneSnapshots();}catch{/* The latest file is already confirmed; pruning can be retried later. */}}
   }
-  cloud.config.lastSyncedAt=new Date().toISOString();cloudConfigSave();cloud.retries=0;
+   cloud.config.lastSyncedAt=new Date().toISOString();cloud.config.lastSyncedSha=cloud.sha;cloudConfigSave();cloud.retries=0;
   cloudShowStatus(serialAtStart===cloud.serial?'Synced':'Saved Locally',serialAtStart===cloud.serial?'GitHub confirmed your saved progress.':'New local changes are awaiting sync.');
   if(serialAtStart!==cloud.serial&&cloud.config.automatic)cloudSchedule();
  }catch(err){if(err.status===409||err.status===422){cloud.busy=false;await cloudForceCheckConflict();return;}cloudRetry(err);}
@@ -1016,7 +1087,8 @@ async function cloudResolve(mode){
   cloud.sha=latest?.sha||null;cloud.remote=latest?{sha:latest.sha,data:cloudValidateEnvelope(latest.data)}:null;
   const isLatest=mode==='remote'&&cloud.candidateSource==='latest';
   cloudClearConflict();cloud.busy=false;
-  if(isLatest){cloud.config.lastSyncedAt=new Date().toISOString();cloudConfigSave();cloudShowStatus('Synced','Restored from the latest cloud backup.');}
+   if(isLatest){cloud.config.lastSyncedAt=new Date().toISOString();cloud.config.lastSyncedSha=cloud.sha;cloudConfigSave();cloudShowStatus('Synced','Restored from the latest cloud backup.');}
+   else if(mode==='local'){cloud.config.lastSyncedSha=cloud.sha;cloudConfigSave();cloudShowStatus('Saved Locally','Your chosen version is saved locally.');if(cloud.config.automatic)cloudSchedule(1000);}
   else{cloudShowStatus('Saved Locally',mode==='remote'?'Recovery snapshot restored locally. Sync to update the latest cloud file.':'Your chosen version is saved locally.');if(cloud.config.automatic)cloudSchedule(1000);}
  }catch(err){cloud.busy=false;cloudShowStatus('Error',err.message||'Could not restore. Local data was not intentionally replaced.');}
 }

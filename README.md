@@ -2,7 +2,7 @@
 
 This is an **upgrade of the existing ASCEND v10 dashboard**, not a replacement. The Daily Tracker remains the homepage; the Journal, Fitness Tracker, Goal Tracker, Affirmations, mobile navigation, and glass styling are preserved. The Vision Board has been removed.
 
-The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
+The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation; "Checked today" counts reminders currently checked, so unchecking lowers it. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
 
 ## 1. Create two separate repositories
 
@@ -88,7 +88,7 @@ The top-bar status indicator reports exactly one of:
 - **Conflict**: competing versions or an HTTP 409/422 require explicit resolution.
 - **Error**: authentication, validation, storage, or server trouble prevented confirmed sync.
 
-Settings include auto-sync on/off, debounce (default **10 seconds**, 2–120), recovery snapshot frequency (default **24 hours**, 1–168), and maximum retained snapshots (default **10**, 1–50). Changes save locally immediately; cloud writes are serialized, and the client checks the latest blob SHA before replacing data. It retries temporary network/server/rate-limit failures with exponential backoff and never claims a successful write without a positive GitHub API response.
+Settings include auto-sync on/off, debounce (default **10 seconds**, 2–120), recovery snapshot frequency (default **24 hours**, 1–168), and maximum retained snapshots (default **10**, 1–50). Changes save locally immediately; cloud writes are serialized, and the client checks the latest blob SHA before replacing data. The comparison ignores export timestamps, empty newly opened training weeks, and reminders that have naturally reappeared after their scheduled time. The last confirmed cloud SHA is saved locally, so a pending local edit can resume syncing after a restart if the cloud file is still the same version. It retries temporary network/server/rate-limit failures with exponential backoff and never claims a successful write without a positive GitHub API response.
 
 - **Sync Now** checks remote state and uploads only if needed.
 - **Restore from Cloud** opens the version choice dialog instead of silently overwriting this device.

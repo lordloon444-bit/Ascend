@@ -164,9 +164,12 @@ with sync_playwright() as p:
  feature.locator('#dailyList .daily-check').click();feature.wait_for_timeout(300)
  feature.locator('#dailyManageToggle').click();feature.locator('#dailyManageList button[aria-label^="Reactivate"]').click()
  assert feature.evaluate("dailyItems[0].checkHistory.length===1 && !dailyItems[0].done")
+ assert feature.locator('#dailyCompleted').inner_text()=='0'
  feature.locator('#dailyList .daily-check').click();feature.wait_for_timeout(300)
  assert feature.evaluate("dailyItems[0].checkHistory.length===2")
- assert feature.locator('#dailyCompleted').inner_text()=='2'
+ assert feature.locator('#dailyCompleted').inner_text()=='1'
+ feature.locator('#dailyManageList button[aria-label^="Reactivate"]').click()
+ assert feature.locator('#dailyCompleted').inner_text()=='0'
  # Workout labels and exercise templates survive the next training week.
  feature.locator('.mobile-nav [data-page="fitness"]').click()
  feature.locator('#workoutDayName').fill('Chest');feature.locator('#workoutDayName').dispatch_event('change')
@@ -183,6 +186,29 @@ with sync_playwright() as p:
  assert feature.locator('#removeWorkoutDay').is_disabled()
  assert feature.locator('#page-vision').count()==0
  assert feature.evaluate("getComputedStyle(document.querySelector('#dailyName')).fontSize")=='16px'
+ # A new, untouched training week or elapsed reminder must not create a false conflict.
+ assert feature.evaluate("""async () => {
+   const base=await cloudCollectLocal(), blank=structuredClone(base);
+   const firstDay=initializeWorkoutPlan(blank.workouts)[0];
+   blank.workouts['2099-01-05']={[firstDay.key]:seedSession(firstDay.key)};
+   if(cloudDigestPayload(base)!==cloudDigestPayload(blank))return false;
+   const changed=structuredClone(base);
+   changed.dailyTasks.push({id:'elapsed',title:'Elapsed',repeat:'daily',done:true,nextAt:Date.now()-1000,completedAt:Date.now()-86400000});
+   const current=structuredClone(changed);current.dailyTasks.at(-1).done=false;current.dailyTasks.at(-1).nextAt=null;
+   return cloudDigestPayload(changed)===cloudDigestPayload(current);
+ }""")
+ # A restart after a pending local change can upload when the cloud SHA is unchanged.
+ repo.files={};repo.requests=[];repo.failures=0;repo.reject=0
+ first=browser.new_page();init(first)
+ first.locator('#dailyOpenCompose').click();first.locator('#dailyName').fill('Synced baseline');first.locator('#dailySubmit').click()
+ connect(first);first.wait_for_function('document.querySelector("#cloudState").textContent==="Synced"',timeout=12000)
+ saved_store=dict(first.evaluate('window.__testStore'))
+ restarted=browser.new_page();init(restarted,saved_store)
+ restarted.locator('#dailyOpenCompose').click();restarted.locator('#dailyName').fill('Pending before restart');restarted.locator('#dailySubmit').click()
+ connect(restarted)
+ assert state(restarted)!='Conflict'
+ restarted.wait_for_function('document.querySelector("#cloudState").textContent==="Synced"',timeout=12000)
+ assert 'Pending before restart' in str(repo.files['data/latest.json'])
  assert errors==[],errors
  print('PASS all; requests',len(repo.requests),'writes',sum(k=='PUT' for k,u in repo.requests),'errors',errors)
  browser.close()
