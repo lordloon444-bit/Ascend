@@ -170,6 +170,24 @@ with sync_playwright() as p:
  assert feature.locator('#dailyCompleted').inner_text()=='1'
  feature.locator('#dailyManageList button[aria-label^="Reactivate"]').click()
  assert feature.locator('#dailyCompleted').inner_text()=='0'
+ # Holding a reminder changes its stored order without completing it.
+ feature.locator('#dailyOpenCompose').click();feature.locator('#dailyName').fill('Second reminder');feature.locator('#dailySubmit').click()
+ before=feature.locator('#dailyList .daily-item').first.get_attribute('data-sort-key')
+ source=feature.locator('#dailyList .daily-item-body').first.bounding_box();target=feature.locator('#dailyList .daily-item').last.bounding_box()
+ feature.mouse.move(source['x']+25,source['y']+source['height']/2);feature.mouse.down();feature.wait_for_timeout(330)
+ feature.mouse.move(target['x']+target['width']/2,target['y']+target['height']-3,steps=8);feature.mouse.up()
+ assert feature.locator('#dailyList .daily-item').last.get_attribute('data-sort-key')==before
+ assert feature.evaluate("JSON.parse(localStorage.getItem('ascend-v3-dailyTasks')).some(x=>x.sortOrder===1)")
+ touch_result=feature.evaluate("""async () => {
+  const rows=[...document.querySelectorAll('#dailyList .daily-item')],first=rows[0],last=rows[1];
+  const a=first.querySelector('.daily-item-body').getBoundingClientRect(),b=last.getBoundingClientRect();
+  const touch=(x,y)=>new Touch({identifier:1,target:first.querySelector('.daily-item-body'),clientX:x,clientY:y});
+  const fire=(name,t)=>first.querySelector('.daily-item-body').dispatchEvent(new TouchEvent(name,{bubbles:true,cancelable:true,touches:name==='touchend'?[]:[t],changedTouches:[t]}));
+  fire('touchstart',touch(a.left+15,a.top+15));await new Promise(r=>setTimeout(r,320));
+  fire('touchmove',touch(b.left+b.width/2,b.bottom-3));fire('touchend',touch(b.left+b.width/2,b.bottom-3));
+  return {changed:document.querySelector('#dailyList .daily-item:last-child').dataset.sortKey===first.dataset.sortKey,first:first.dataset.sortKey,order:[...document.querySelectorAll('#dailyList .daily-item')].map(x=>x.dataset.sortKey)};
+ }""")
+ assert touch_result['changed'],touch_result
  # Workout labels and exercise templates survive the next training week.
  feature.locator('.mobile-nav [data-page="fitness"]').click()
  feature.locator('#workoutDayName').fill('Chest');feature.locator('#workoutDayName').dispatch_event('change')
@@ -180,12 +198,34 @@ with sync_playwright() as p:
  for _ in range(3): feature.locator('#addWorkoutDay').click()
  assert feature.locator('.workout-tab').count()==7
  assert feature.locator('#addWorkoutDay').is_disabled()
+ first_key=feature.locator('.workout-tab').first.get_attribute('data-sort-key')
+ feature.locator('.workout-tab').nth(2).scroll_into_view_if_needed()
+ source=feature.locator('.workout-tab').first.bounding_box();target=feature.locator('.workout-tab').nth(2).bounding_box()
+ feature.mouse.move(source['x']+source['width']/2,source['y']+source['height']/2);feature.mouse.down();feature.wait_for_timeout(330)
+ feature.mouse.move(target['x']+target['width']-3,target['y']+target['height']/2,steps=8);feature.mouse.up()
+ assert feature.locator('.workout-tab').nth(2).get_attribute('data-sort-key')==first_key,(source,target,feature.locator('.workout-tab').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.sortKey)'))
+ assert feature.evaluate("JSON.parse(localStorage.getItem('ascend-v3-workouts')).__plan[2].key===document.querySelectorAll('.workout-tab')[2].dataset.sortKey")
  feature.on('dialog',lambda d:d.accept())
  for _ in range(6): feature.locator('#removeWorkoutDay').click()
  assert feature.locator('.workout-tab').count()==1
  assert feature.locator('#removeWorkoutDay').is_disabled()
  assert feature.locator('#page-vision').count()==0
  assert feature.evaluate("getComputedStyle(document.querySelector('#dailyName')).fontSize")=='16px'
+ feature.locator('.mobile-nav [data-page="goals"]').click()
+ for name in ['First goal','Second goal']:
+  feature.locator('#newGoal').fill(name);feature.locator('#goalForm button[type="submit"]').click()
+ first_goal=feature.locator('.goal-item').first.get_attribute('data-sort-key')
+ feature.locator('.goal-item').last.scroll_into_view_if_needed()
+ feature.evaluate('window.scrollBy(0,180)')
+ source=feature.locator('.goal-item-body').first.bounding_box();target=feature.locator('.goal-item').last.bounding_box()
+ feature.mouse.move(source['x']+20,source['y']+source['height']/2);feature.mouse.down();feature.wait_for_timeout(330)
+ feature.mouse.move(target['x']+target['width']/2,target['y']+target['height']-3,steps=8);feature.mouse.up()
+ assert feature.locator('.goal-item').last.get_attribute('data-sort-key')==first_goal
+ assert feature.evaluate("JSON.parse(localStorage.getItem('ascend-v3-goals')).some(x=>x.sortOrder===1)")
+ assert feature.evaluate("getComputedStyle(document.querySelector('.mobile-nav')).gridTemplateColumns.split(' ').length===5")
+ feature.locator('.mobile-nav [data-page="affirmations"]').click()
+ gap=feature.evaluate("() => document.querySelector('.mobile-nav').getBoundingClientRect().top-document.querySelector('.affirm-controls').getBoundingClientRect().bottom")
+ assert 5<=gap<=40,gap
  # A new, untouched training week or elapsed reminder must not create a false conflict.
  assert feature.evaluate("""async () => {
    const base=await cloudCollectLocal(), blank=structuredClone(base);

@@ -388,7 +388,19 @@ button,input,select,textarea,label{touch-action:manipulation}
  .workout-plan-controls h2{font-size:18px}
  .workout-plan-controls .btn{min-height:40px}
  .workout-day-edit{padding:12px}
+ .mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px 8px}
+ #page-affirmations .affirm-layout{display:flex;flex-direction:column;min-height:calc(100dvh - 252px)}
+ #page-affirmations .affirm-card{flex:1;min-height:300px}
+ #page-affirmations .affirm-controls{margin-bottom:0}
 }
+.reorder-hint{color:#a5bad4;font-size:10px;font-weight:540;letter-spacing:0;text-transform:none}
+.sort-grip{width:22px;flex:none;display:grid;place-items:center;color:#a6bbd8;font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none}
+.sort-grip:before{content:'⋮⋮';letter-spacing:-5px;transform:rotate(90deg);display:block;padding-right:5px}
+.reorder-item{cursor:grab;user-select:none}
+.reorder-item.sort-held{opacity:.88;background:rgba(204,228,255,.22);border-color:rgba(247,252,255,.7);box-shadow:0 12px 30px #0005;transform:scale(1.015);position:relative;z-index:3;cursor:grabbing}
+.reorder-item.sort-held .sort-grip{cursor:grabbing}
+.workout-tab.reorder-item.sort-held{transform:scale(1.025)}
+#workoutDayLimit:after{content:' · Hold a day to reorder';color:#a5bad4;font-weight:500}
 </style>
 </head>
 <body>
@@ -424,7 +436,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <section class="page active" id="page-daily">
 <div class="page-head daily-page-head"><div><div class="page-kicker">MAKE ROOM FOR WHAT MATTERS</div><h1>Daily Tracker<span>.</span></h1><p class="page-intro">A clear view of what is ready, what you finished, and what comes next.</p></div><button class="btn btn-primary daily-add-button" id="dailyOpenCompose" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add reminder</span></button></div>
 <div class="glass daily-primary" aria-label="Daily checklist">
-  <div class="daily-list-title"><h2>Up next</h2><span id="dailyListCount">0 reminders ready</span></div>
+  <div class="daily-list-title"><h2>Up next</h2><span><span id="dailyListCount">0 reminders ready</span> · Hold to reorder</span></div>
     <div class="daily-list" id="dailyList" aria-live="polite"></div>
     <div class="daily-manage hidden" id="dailyManage"><h3>FINISHED &amp; SCHEDULED</h3><div class="daily-manage-list" id="dailyManageList"></div></div>
   <div class="daily-overview">
@@ -470,7 +482,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <div class="page-head"><div><h1>Goal Tracker<span>.</span></h1></div><div class="page-count visually-quiet-hidden" id="goalsTotal">0 GOALS</div></div>
 <div class="glass goal-hero"><h2 id="goalMotivation">You don't have to do everything today. You just have to keep moving.</h2><div class="progress-label"><span id="progressText">0 of 0 goals completed</span><span id="progressPercent">0%</span></div><div class="track"><div id="goalProgress"></div></div></div>
 <div class="glass panel"><div class="panel-header"><h2>ADD A MILESTONE</h2></div><form class="goal-add" id="goalForm"><input class="field" id="newGoal" maxlength="200" placeholder="What will you accomplish?" required=""/><input aria-label="Optional due date" class="field date" id="goalDue" type="date"/><button class="btn btn-primary" type="submit"><svg><use href="#i-plus"></use></svg> Add goal</button></form></div>
-<div class="glass panel"><div class="panel-header"><h2>YOUR CHECKLIST</h2><small class="visually-quiet-hidden" id="goalDoneCount">0 completed</small></div><div class="goal-list" id="goalList"></div></div>
+<div class="glass panel"><div class="panel-header"><h2>YOUR CHECKLIST</h2><small class="reorder-hint">Hold and drag to reorder</small><small class="visually-quiet-hidden" id="goalDoneCount">0 completed</small></div><div class="goal-list" id="goalList"></div></div>
 </section>
 <section class="page" id="page-affirmations">
 <div class="page-head"><div><h1>Daily Affirmations<span>.</span></h1></div></div>
@@ -610,7 +622,20 @@ function volumeForWeek(week){return splits.reduce((sum,s)=>sum+sessionVolume(wor
 function updateWorkoutStats(){let current=workouts[selectedWeek]||{};let n=splits.reduce((sum,s)=>sum+(current[s.key]||[]).reduce((v,e)=>v+(e.sets||[]).filter(validSet).length,0),0);let vol=volumeForWeek(selectedWeek),past=volumeForWeek(shiftDate(selectedWeek,-7));$('statSets').textContent=n;$('statVolume').textContent=Math.round(vol).toLocaleString('en');const d=$('statDiff');d.className='counter';if(!past){d.textContent='—';}else{let pct=Math.round((vol-past)/past*100);d.textContent=(pct>0?'+':'')+pct+'%';d.classList.add(pct>=0?'text-good':'text-bad');}}
 function matchPrevious(ex,prev){return prev.find(x=>x.id===ex.id)||prev.find(x=>x.name.trim().toLowerCase()===ex.name.trim().toLowerCase());}
 function previousText(current,previous){let el=node('span','prev-set');if(!previous||!validSet(previous)){el.textContent='No prior set';return el;}const oldWeight=Number(previous.weight),oldReps=Number(previous.reps);const v=node('span','',`${oldWeight} kg × ${oldReps}`);el.append(v);if(validSet(current)){let weightChange=Number(current.weight)-oldWeight,repsChange=Number(current.reps)-oldReps;const diff=node('span','delta',`  ${weightChange>0?'+':''}${Number(weightChange.toFixed(2))} kg · ${repsChange>0?'+':''}${repsChange} reps`);if(weightChange>=0&&repsChange>=0&&(weightChange>0||repsChange>0))diff.classList.add('text-good');else if(weightChange<0||repsChange<0)diff.classList.add('text-bad');el.append(node('br'),diff);}return el;}
-function renderTabs(){let tabs=$('workoutTabs');tabs.replaceChildren();splits.forEach(s=>{let tab=node('button','workout-tab'+(s.key===selectedSplit?' active':''));tab.type='button';tab.append(node('span','',s.title));tab.setAttribute('aria-pressed',String(s.key===selectedSplit));tab.addEventListener('click',()=>{selectedSplit=s.key;renderWorkout()});tabs.append(tab);});$('workoutDayLimit').textContent=splits.length+' of 7 days';$('addWorkoutDay').disabled=splits.length>=7;$('removeWorkoutDay').disabled=splits.length<=1;}
+function holdToReorder(row,container,onDrop){
+ let timer=null,active=false,moved=false,startX=0,startY=0,ignoreClick=false;
+ const clear=()=>{if(timer){clearTimeout(timer);timer=null;}};
+ const start=(x,y)=>{clear();startX=x;startY=y;active=false;moved=false;timer=setTimeout(()=>{timer=null;active=true;row.classList.add('sort-held');if(navigator.vibrate)navigator.vibrate(12);},280);};
+ const move=(x,y)=>{if(!active){if(Math.hypot(x-startX,y-startY)>9)clear();return;}const target=document.elementFromPoint(x,y)?.closest('.reorder-item');if(!target||target===row||target.parentElement!==container)return;const rect=target.getBoundingClientRect(),before=container.classList.contains('workout-tabs')?x<rect.left+rect.width/2:y<rect.top+rect.height/2;container.insertBefore(row,before?target:target.nextSibling);moved=true;};
+ const finish=()=>{clear();if(!active)return;active=false;row.classList.remove('sort-held');if(moved){ignoreClick=true;onDrop([...container.querySelectorAll(':scope > .reorder-item')].map(el=>el.dataset.sortKey));setTimeout(()=>{ignoreClick=false;},100);}};
+ row.addEventListener('click',e=>{if(ignoreClick){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false;}},true);
+ row.addEventListener('contextmenu',e=>{if(active)e.preventDefault();});
+ row.addEventListener('touchstart',e=>{if(e.target.closest('button,input,select,textarea,a')&&e.target.closest('button,input,select,textarea,a')!==row)return;const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+ row.addEventListener('touchmove',e=>{const t=e.touches[0];if(active)e.preventDefault();move(t.clientX,t.clientY);},{passive:false});
+ row.addEventListener('touchend',e=>{if(active)e.preventDefault();finish();},{passive:false});row.addEventListener('touchcancel',finish);
+ row.addEventListener('mousedown',e=>{if(e.button!==0||(e.target.closest('button,input,select,textarea,a')&&e.target.closest('button,input,select,textarea,a')!==row))return;start(e.clientX,e.clientY);const moving=ev=>{if(active)ev.preventDefault();move(ev.clientX,ev.clientY);};const ending=()=>{document.removeEventListener('mousemove',moving);document.removeEventListener('mouseup',ending);finish();};document.addEventListener('mousemove',moving);document.addEventListener('mouseup',ending);});
+}
+function renderTabs(){let tabs=$('workoutTabs');tabs.replaceChildren();splits.forEach(s=>{let tab=node('button','workout-tab reorder-item'+(s.key===selectedSplit?' active':''));tab.type='button';tab.dataset.sortKey=s.key;tab.title='Hold and drag to reorder workout days';tab.append(node('span','',s.title));tab.setAttribute('aria-pressed',String(s.key===selectedSplit));tab.addEventListener('click',()=>{selectedSplit=s.key;renderWorkout()});holdToReorder(tab,tabs,keys=>{splits.sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));saveWorkouts();renderTabs();});tabs.append(tab);});$('workoutDayLimit').textContent=splits.length+' of 7 days';$('addWorkoutDay').disabled=splits.length>=7;$('removeWorkoutDay').disabled=splits.length<=1;}
 function renderWorkout(){const selected=splits.find(s=>s.key===selectedSplit),session=getSession(),past=prevSession(selectedWeek,selectedSplit);renderTabs();$('weekPicker').value=selectedWeek;$('workoutTitle').textContent=selected.title;$('workoutDescription').textContent=selected.type;$('workoutDate').textContent=`WEEK OF ${formatDate(parseDate(selectedWeek)).toUpperCase()}`;
  $('workoutDayName').value=selected.title;
  $('workoutSetCount').textContent=`${session.reduce((n,e)=>n+e.sets.filter(validSet).length,0)} sets logged`;const list=$('exerciseList');list.replaceChildren();
@@ -634,10 +659,10 @@ $('removeWorkoutDay').addEventListener('click',()=>{if(splits.length<=1)return;c
 
 // Goals and checkmarks.
 let goalItems=read('goals',[]);if(!Array.isArray(goalItems))goalItems=[];
-function renderGoals(){const list=$('goalList');list.replaceChildren();const sorted=[...goalItems].sort((a,b)=>Number(a.done)-Number(b.done)||String(a.created).localeCompare(String(b.created)));let completed=goalItems.filter(x=>x.done).length,total=goalItems.length,percent=total?Math.round(completed/total*100):0;$('goalsTotal').textContent=`${total} ${total===1?'GOAL':'GOALS'}`;$('goalDoneCount').textContent=`${completed} completed`;$('progressText').textContent=`${completed} of ${total} goals completed`;$('progressPercent').textContent=percent+'%';$('goalProgress').style.width=percent+'%';$('goalMotivation').textContent=total&&completed===total?'You followed through. Every checkmark is a promise kept.':total&&completed>0?'Progress is built through action. Keep showing up for yourself.':"You don't have to do everything today. You just have to keep moving.";
+function renderGoals(){const list=$('goalList');list.replaceChildren();const sorted=[...goalItems].sort((a,b)=>a.sortOrder!=null||b.sortOrder!=null?(a.sortOrder??Number.MAX_SAFE_INTEGER)-(b.sortOrder??Number.MAX_SAFE_INTEGER):Number(a.done)-Number(b.done)||String(a.created).localeCompare(String(b.created)));let completed=goalItems.filter(x=>x.done).length,total=goalItems.length,percent=total?Math.round(completed/total*100):0;$('goalsTotal').textContent=`${total} ${total===1?'GOAL':'GOALS'}`;$('goalDoneCount').textContent=`${completed} completed`;$('progressText').textContent=`${completed} of ${total} goals completed`;$('progressPercent').textContent=percent+'%';$('goalProgress').style.width=percent+'%';$('goalMotivation').textContent=total&&completed===total?'You followed through. Every checkmark is a promise kept.':total&&completed>0?'Progress is built through action. Keep showing up for yourself.':"You don't have to do everything today. You just have to keep moving.";
  if(!total){const box=node('div','goal-empty');const e=node('div','empty');e.innerHTML=icon('target');e.append(node('strong','','Your checklist is ready'),node('div','','Add your first goal above.'));box.append(e);list.append(box);return;}
- sorted.forEach(g=>{const row=node('div','goal-item'+(g.done?' done':'')),checkbox=node('input');checkbox.type='checkbox';checkbox.checked=!!g.done;checkbox.setAttribute('aria-label','Complete '+g.text);checkbox.addEventListener('change',()=>{g.done=checkbox.checked;g.finished=g.done?new Date().toISOString():null;save('goals',goalItems);renderGoals();if(g.done)notify('Another step completed.');});const body=node('div','goal-item-body');body.append(node('strong','',g.text));let meta=g.due?'Due '+formatDate(parseDate(g.due)):(g.done?'Completed':'In progress');body.append(node('small','',meta));const actions=node('div','row');let ed=withIcon('','edit','btn btn-quiet btn-small');ed.title='Edit goal';ed.setAttribute('aria-label','Edit goal');ed.onclick=()=>{let txt=prompt('Edit goal',g.text);if(txt===null)return;txt=txt.trim();if(!txt)return;g.text=txt;save('goals',goalItems);renderGoals();};let del=withIcon('','trash','btn btn-quiet btn-small');del.title='Delete goal';del.setAttribute('aria-label','Delete goal');del.onclick=()=>{if(!confirm('Remove this goal?'))return;goalItems=goalItems.filter(x=>x.id!==g.id);save('goals',goalItems);renderGoals();};actions.append(ed,del);row.append(checkbox,body,actions);list.append(row);});}
-$('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=$('newGoal').value.trim();if(!name)return;goalItems.push({id:uid(),text:name,done:false,due:$('goalDue').value||'',created:new Date().toISOString()});save('goals',goalItems);$('newGoal').value='';$('goalDue').value='';renderGoals();notify('Goal added.');});
+ sorted.forEach(g=>{const row=node('div','goal-item reorder-item'+(g.done?' done':'')),checkbox=node('input');row.dataset.sortKey=g.id;checkbox.type='checkbox';checkbox.checked=!!g.done;checkbox.setAttribute('aria-label','Complete '+g.text);checkbox.addEventListener('change',()=>{g.done=checkbox.checked;g.finished=g.done?new Date().toISOString():null;save('goals',goalItems);renderGoals();if(g.done)notify('Another step completed.');});const body=node('div','goal-item-body');body.append(node('strong','',g.text));let meta=g.due?'Due '+formatDate(parseDate(g.due)):(g.done?'Completed':'In progress');body.append(node('small','',meta));const actions=node('div','row');let ed=withIcon('','edit','btn btn-quiet btn-small');ed.title='Edit goal';ed.setAttribute('aria-label','Edit goal');ed.onclick=()=>{let txt=prompt('Edit goal',g.text);if(txt===null)return;txt=txt.trim();if(!txt)return;g.text=txt;save('goals',goalItems);renderGoals();};let del=withIcon('','trash','btn btn-quiet btn-small');del.title='Delete goal';del.setAttribute('aria-label','Delete goal');del.onclick=()=>{if(!confirm('Remove this goal?'))return;goalItems=goalItems.filter(x=>x.id!==g.id);save('goals',goalItems);renderGoals();};actions.append(ed,del);row.append(node('span','sort-grip'),checkbox,body,actions);holdToReorder(row,list,keys=>{goalItems.forEach(item=>item.sortOrder=keys.indexOf(item.id));save('goals',goalItems);renderGoals();});list.append(row);});}
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=$('newGoal').value.trim();if(!name)return;goalItems.push({id:uid(),text:name,done:false,due:$('goalDue').value||'',created:new Date().toISOString(),sortOrder:goalItems.some(x=>x.sortOrder!=null)?Math.max(...goalItems.map(x=>x.sortOrder??-1))+1:null});save('goals',goalItems);$('newGoal').value='';$('goalDue').value='';renderGoals();notify('Goal added.');});
 
 // Goal-aware random affirmations.
 let lastAffirm='';
@@ -755,7 +780,7 @@ function dailyActionButton(label,iconId,onClick){
 }
 function renderDaily(){
  refreshDailyStatuses();
-  let now=Date.now(),available=dailyItems.filter(x=>!x.done&&(!x.nextAt||x.nextAt<=now)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  let now=Date.now(),available=dailyItems.filter(x=>!x.done&&(!x.nextAt||x.nextAt<=now)).sort((a,b)=>a.sortOrder!=null||b.sortOrder!=null?(a.sortOrder??Number.MAX_SAFE_INTEGER)-(b.sortOrder??Number.MAX_SAFE_INTEGER):(b.createdAt||0)-(a.createdAt||0));
   let waiting=dailyItems.filter(x=>x.done||(!x.done&&x.nextAt>now)).sort((a,b)=>((a.nextAt??Number.MAX_SAFE_INTEGER)-(b.nextAt??Number.MAX_SAFE_INTEGER)));
  let dayStart=new Date();dayStart.setHours(0,0,0,0);
  $('dailyReady').textContent=String(available.length);
@@ -771,13 +796,13 @@ function renderDaily(){
   list.append(empty);
  }
  available.forEach(item=>{
-  const card=node('div','daily-item');
+  const card=node('div','daily-item reorder-item');card.dataset.sortKey=item.id;
   const check=dailyActionButton('Complete '+item.title,'check',()=>completeDaily(item,card));check.classList.add('daily-check');
-  card.append(check);
+  card.append(node('span','sort-grip'),check);
    const body=node('div','daily-item-body');body.append(node('strong','',item.title));const checks=Array.isArray(item.checkHistory)?item.checkHistory.length:(item.completedAt?1:0);body.append(node('small','',dailyRepeatDescription(item)+(checks?' · Checked '+checks+' time'+(checks===1?'':'s'):'')));card.append(body);
   card.append(dailyActionButton('Edit '+item.title,'edit',()=>editDaily(item)));
   card.append(dailyActionButton('Delete '+item.title,'trash',()=>deleteDaily(item)));
-  list.append(card);
+  holdToReorder(card,list,keys=>{const rest=dailyItems.filter(x=>!keys.includes(x.id)).sort((a,b)=>(a.sortOrder??Number.MAX_SAFE_INTEGER)-(b.sortOrder??Number.MAX_SAFE_INTEGER));[...keys.map(id=>dailyItems.find(x=>x.id===id)),...rest].forEach((x,i)=>x.sortOrder=i);save('dailyTasks',dailyItems);renderDaily();});list.append(card);
  });
  const managed=$('dailyManage');managed.classList.toggle('hidden',!dailyManageOpen);
  const manageList=$('dailyManageList');manageList.replaceChildren();
@@ -817,7 +842,7 @@ $('dailyForm').addEventListener('submit',e=>{
   let item=dailyItems.find(x=>x.id===editingDailyId);
    if(item){item.title=title;item.repeat=repeat;item.amount=amount;item.unit=unit;item.weekdays=weekdays;item.time=time;
     if(repeat==='schedule')item.nextAt=nextScheduledDaily(item);else if(item.done){const duration=intervalForDaily(item);item.nextAt=duration?Date.now()+duration:null;}else item.nextAt=null;}
-  }else{const item={id:uid(),title,repeat,amount,unit,weekdays,time,createdAt:Date.now(),completedAt:null,checkHistory:[],done:false,nextAt:null};if(repeat==='schedule')item.nextAt=nextScheduledDaily(item);dailyItems.unshift(item);}
+  }else{const item={id:uid(),title,repeat,amount,unit,weekdays,time,createdAt:Date.now(),completedAt:null,checkHistory:[],done:false,nextAt:null};if(dailyItems.some(x=>x.sortOrder!=null))item.sortOrder=Math.min(...dailyItems.map(x=>x.sortOrder??0))-1;if(repeat==='schedule')item.nextAt=nextScheduledDaily(item);dailyItems.unshift(item);}
  save('dailyTasks',dailyItems);resetDailyForm();renderDaily();notify('Reminder saved.');
 });
 window.addEventListener('focus',()=>{if(pageName==='daily')renderDaily();});

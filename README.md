@@ -2,7 +2,7 @@
 
 This is an **upgrade of the existing ASCEND v10 dashboard**, not a replacement. The Daily Tracker remains the homepage; the Journal, Fitness Tracker, Goal Tracker, Affirmations, mobile navigation, and glass styling are preserved. The Vision Board has been removed.
 
-The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation; "Checked today" counts reminders currently checked, so unchecking lowers it. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
+The app is fully static: `index.html` contains the existing dashboard, CSS, 110 affirmations, and its JavaScript. No server or build pipeline is required. Cloud synchronization uses GitHub's REST API directly **from the browser**. The Cloud Backup & Sync panel opens from the top bar. The Daily Tracker supports fixed weekday and time schedules and retains check history after reactivation; "Checked today" counts reminders currently checked, so unchecking lowers it. Hold and drag a reminder, goal, or workout day to reorder it; the order is saved locally and included in backups and cloud sync. The Fitness Tracker supports one to seven named workout days, with the original four-day push/pull plan as the default. Exercise name changes update future weeks.
 
 ## 1. Create two separate repositories
 
