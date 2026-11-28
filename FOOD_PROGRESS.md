@@ -21,6 +21,8 @@ Open Food Facts search uses the CORS-enabled Search-a-licious `/search` API. Sea
 - Final local checks passed: calculation and parser tests, Food browser workflow at five viewport widths, real English/German OCR, simulated camera denial and stream cleanup, live API browser access, existing GitHub sync regression, JavaScript syntax, and Git whitespace validation.
 - Published on `main` in commit `78d4f0a`. GitHub Pages deployment succeeded, and the live site passed Food navigation plus real product-name search with 20 results.
 - Food UX specialist reviewed the live phone layout and logging flow. Follow-up pass added a prominent live quantity preview, quick amounts, clearer completion feedback, compact non-diary summary, simpler diary actions, in-app move/copy controls, searchable recipe ingredients, and a shorter product form.
+- Added 27 everyday reference foods from USDA FoodData Central SR Legacy, with category browsing and common German search terms. Search shows these foods before public packaged products. Listings show available calories per 100 g and per reference piece; products with no calorie data now offer manual nutrition entry before logging.
+- Food target cards now show yellow progress, green within 15% of target, and red above target; protein stays green above target. Focused browser tests cover the onion quantity preview, target thresholds, and missing nutrition path.
 
 ## Remaining
 

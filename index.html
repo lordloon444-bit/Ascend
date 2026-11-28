@@ -468,6 +468,7 @@ button,input,select,textarea,label{touch-action:manipulation}
  .affirm-controls .field{min-height:44px}
 }
 @media(max-width:360px){.mobile-nav button{font-size:9px}.mobile-nav button svg{width:19px;height:19px}}
+@media(max-width:700px){.app{min-height:0}.main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}#page-affirmations .affirm-card{padding:24px 22px}#page-affirmations .affirm-controls{margin-top:12px}}
 </style>
 <link rel="stylesheet" href="food.css">
 </head>
@@ -494,9 +495,9 @@ button,input,select,textarea,label{touch-action:manipulation}
 <aside class="sidebar"><div class="brand"><div class="brand-mark">✦</div>ASCEND </div>
 <div class="sidebar-section-label">YOUR SPACE</div><nav aria-label="Main navigation" class="side-nav">
 <button class="nav-btn active" data-page="daily"><svg><use href="#i-bell"></use></svg> Daily Tracker</button>
-<button class="nav-btn" data-page="journal"><svg><use href="#i-book"></use></svg> Journal</button>
-<button class="nav-btn" data-page="fitness"><svg><use href="#i-fitness"></use></svg> Fitness Tracker</button>
 <button class="nav-btn" data-page="food"><svg><use href="#i-food"></use></svg> Food</button>
+<button class="nav-btn" data-page="fitness"><svg><use href="#i-fitness"></use></svg> Fitness Tracker</button>
+<button class="nav-btn" data-page="journal"><svg><use href="#i-book"></use></svg> Journal</button>
 <button class="nav-btn" data-page="goals"><svg><use href="#i-target"></use></svg> Goal Tracker</button>
 <button class="nav-btn" data-page="affirmations"><svg><use href="#i-sparkle"></use></svg> Affirmations</button>
 </nav>
@@ -504,7 +505,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <main class="main">
 <header class="topbar"><div class="top-right"><span aria-hidden="true" class="live-dot"></span><span id="dateLabel"></span><div class="top-actions"><button class="topbar-button cloud-open-button" id="cloudOpen" type="button" title="Cloud Backup & Sync" aria-label="Cloud Backup and Sync"><span class="cloud-dot" id="cloudDot" aria-hidden="true"></span><span id="cloudStatusLabel">Saved Locally</span></button><button class="topbar-button" id="backupBtn" title="Export your data"><svg><use href="#i-download"></use></svg><span>Backup</span></button><button class="topbar-button" id="importBtn" title="Import backup"><svg><use href="#i-upload"></use></svg><span>Restore</span></button><input accept=".json,application/json" class="file-input" id="backupInput" type="file"/></div></div></header>
 <section class="page active" id="page-daily">
-<div class="page-head daily-page-head"><div><div class="page-kicker">MAKE ROOM FOR WHAT MATTERS</div><h1>Daily Tracker<span>.</span></h1><p class="page-intro">A clear view of what is ready, what you finished, and what comes next.</p></div><button class="btn btn-primary daily-add-button" id="dailyOpenCompose" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add reminder</span></button></div>
+<div class="page-head daily-page-head"><div><div class="page-kicker">MAKE ROOM FOR WHAT MATTERS</div><h1>Daily Tracker<span>.</span></h1></div><button class="btn btn-primary daily-add-button" id="dailyOpenCompose" type="button"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add reminder</span></button></div>
 <div class="glass daily-primary" aria-label="Daily checklist">
   <div class="daily-list-title"><h2>Up next</h2><span><span id="dailyListCount">0 reminders ready</span> · Hold to reorder</span></div>
     <div class="daily-list" id="dailyList" aria-live="polite"></div>
@@ -560,7 +561,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <div class="affirm-layout"><div class="glass affirm-card"><span class="quote-mark">“</span><div aria-live="polite" class="affirm-text" id="affirmation">I am building the life I want, one choice at a time.</div><div class="affirm-tag" id="affirmGoal">ALL GOALS</div></div><div class="affirm-controls"><select aria-label="Affirmation category" class="field" id="affirmFilter"><option value="all">All 11 goals</option></select><button class="btn btn-primary" id="randomAffirm"><svg><use href="#i-sparkle"></use></svg> New affirmation</button><button class="btn btn-outline" id="copyAffirm"><svg><use href="#i-copy"></use></svg> Copy</button></div></div>
 </section>
 </main></div>
-<nav aria-label="Mobile navigation" class="mobile-nav"><button class="active" data-page="daily"><svg><use href="#i-bell"></use></svg>Today</button><button data-page="journal"><svg><use href="#i-book"></use></svg>Journal</button><button data-page="fitness"><svg><use href="#i-fitness"></use></svg>Fitness</button><button data-page="food"><svg><use href="#i-food"></use></svg>Food</button><button data-page="goals"><svg><use href="#i-target"></use></svg>Goals</button><button data-page="affirmations"><svg><use href="#i-sparkle"></use></svg>Affirm</button></nav>
+<nav aria-label="Mobile navigation" class="mobile-nav"><button class="active" data-page="daily"><svg><use href="#i-bell"></use></svg>Today</button><button data-page="food"><svg><use href="#i-food"></use></svg>Food</button><button data-page="fitness"><svg><use href="#i-fitness"></use></svg>Fitness</button><button data-page="journal"><svg><use href="#i-book"></use></svg>Journal</button><button data-page="goals"><svg><use href="#i-target"></use></svg>Goals</button><button data-page="affirmations"><svg><use href="#i-sparkle"></use></svg>Affirm</button></nav>
 <div aria-live="polite" class="toast" id="toast"></div>
 
 <div id="cloudDialog" class="cloud-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cloudTitle" aria-hidden="true">
@@ -1255,6 +1256,7 @@ if(cloud.config.remember){const savedToken=localStorage.getItem(CLOUD_TOKEN_KEY)
 
 </script>
 <script src="food-core.js"></script>
+<script src="food-staples.js"></script>
 <script src="food.js"></script>
 <script>if(pageNames.includes(location.hash.slice(1)))navigate(location.hash.slice(1),false);</script>
 </body>

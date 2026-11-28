@@ -1,17 +1,19 @@
 /* ASCEND Food: private local diary with optional public product lookup. */
 (function(){
 const C=FoodCore,MEALS=['Breakfast','Lunch','Dinner','Snacks'];
-let date=localISO(new Date()),tab='diary',query='',searchedQuery='',searchGeneration=0,results=[],resultSource='',busy=false,searchTimer=null,activeProduct=null,editingEntry=null,editingMeal=null,scanner=null,scanControls=null,scanDevice=null,ocrWorker=null,ocrImage=null,ocrObjectUrl=null,scanBusy=false,scanGeneration=0;
+let date=localISO(new Date()),tab='diary',query='',searchedQuery='',searchGeneration=0,results=[],resultSource='',busy=false,searchTimer=null,stapleCategory='All',activeProduct=null,editingEntry=null,editingMeal=null,scanner=null,scanControls=null,scanDevice=null,ocrWorker=null,ocrImage=null,ocrObjectUrl=null,scanBusy=false,scanGeneration=0;
 const cache=new Map(),pending=new Map(),lastRequest={search:0,product:0};
 const root=$('foodRoot');
 root.innerHTML=`<div class="food-top"><h1>Food<span>.</span></h1><div class="food-actions"><button class="btn btn-primary" id="foodAdd">+ Add Food</button><button class="btn btn-outline" id="foodScan">Scan barcode</button></div></div>
 <div class="food-datebar"><button class="btn btn-outline btn-small" id="foodPrev" aria-label="Previous day">‹</button><input class="field" id="foodDate" type="date" aria-label="Food diary date"><button class="btn btn-outline btn-small" id="foodNext" aria-label="Next day">›</button><button class="btn btn-quiet btn-small" id="foodToday">Today</button></div>
 <div id="foodOverview"></div><div class="food-tabs" id="foodTabs"><button class="btn btn-outline btn-small" data-food-tab="diary">Diary</button><button class="btn btn-outline btn-small" data-food-tab="discover">Find food</button><button class="btn btn-outline btn-small" data-food-tab="library">My foods</button><button class="btn btn-outline btn-small" data-food-tab="meals">Meals & recipes</button><button class="btn btn-outline btn-small" data-food-tab="goals">Targets</button><button class="btn btn-outline btn-small" data-food-tab="stats">Statistics</button></div><div id="foodContent"></div>
-<p class="food-attribution">Public product data: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL). Product details may be incomplete; verify the package before saving.</p>`;
+<p class="food-attribution">Everyday food averages: <a href="https://fdc.nal.usda.gov/download-datasets/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a> SR Legacy. Packaged products: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL). Check the package when available.</p>`;
 const modal=document.createElement('div');modal.id='foodModal';modal.className='food-modal hidden';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');document.body.append(modal);
 function el(tag,cls,text){return node(tag,cls,text);}
 function saveFood(){save('food',foodState);renderFood();}
 function fmt(v,unit=''){return C.n(v)===null?'—':C.round(Number(v)).toLocaleString('en')+(unit?' '+unit:'');}
+function goalStatus(value,goal,tracked,key){if(!tracked||!goal||C.n(value)===null)return 'neutral';if(value>goal)return key==='protein'?'green':'red';return value>=goal*.85?'green':'yellow';}
+function productNutritionLabel(p){const serving=p.serving?.amount&&p.serving.unit===p.basis&&C.n(p.nutrients?.kcal)!==null?fmt(C.convert(p,1,'piece')?.kcal,'kcal')+' / piece · ':'';return C.n(p.nutrients?.kcal)!==null?serving+fmt(p.nutrients.kcal,'kcal')+' / 100 '+(p.basis||'g'):'Nutrition not provided';}
 function target(k){const g=foodState.goals[k];return g?.enabled&&C.n(g.target)>0?Number(g.target):null;}
 function photo(url){if(!url)return null;const img=el('img');img.src=url;img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();return img;}
 function showModal(title,body){modal.replaceChildren();const dialog=el('div','food-dialog'),head=el('div','food-dialog-head'),h=el('h2','',title),close=button('×','btn btn-quiet');close.setAttribute('aria-label','Close');close.onclick=closeModal;head.append(h,close);dialog.append(head,body);modal.append(dialog);modal.classList.remove('hidden');document.body.style.overflow='hidden';return dialog;}
@@ -20,7 +22,26 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});document.
 function setTab(value){tab=value;renderFood();}
 function openFoodSearch(meal){if(meal)foodState.preferences.meal=meal;setTab('discover');root.querySelector('[aria-label="Find food"]')?.focus();}
 function renderFood(){if(!root)return;$('foodDate').value=date;renderOverview();$('foodOverview').classList.toggle('food-overview-compact',tab!=='diary');for(const b of root.querySelectorAll('[data-food-tab]'))b.classList.toggle('active',b.dataset.foodTab===tab);const content=$('foodContent');content.replaceChildren();({diary:renderDiary,discover:renderDiscover,library:renderLibrary,meals:renderMeals,goals:renderGoalsFood,stats:renderStats}[tab]||renderDiary)(content);}
-function renderOverview(){const rows=foodState.entries.filter(e=>e.date===date),sum=C.total(rows.map(e=>e.nutrients)),kcal=target('kcal'),known=sum.kcal!==null,pct=kcal&&known?Math.min(100,Math.round(sum.kcal/kcal*100)):0,overview=$('foodOverview');overview.replaceChildren();const grid=el('div','food-summary'),cal=el('div','glass food-cal-card'),ring=el('div','food-ring'),number=el('strong','',fmt(sum.kcal));ring.style.setProperty('--progress',pct+'%');ring.append(number);const copy=el('div','food-cal-copy');copy.append(el('small','','Calories'),el('strong','',kcal&&known?fmt(kcal-sum.kcal)+' remaining':known?fmt(sum.kcal)+' consumed':rows.length?'Nutrition incomplete':'Nothing logged yet'),el('span','',kcal?fmt(sum.kcal)+' / '+fmt(kcal)+' kcal'+(known?' · '+pct+'%':''): 'Set a calorie target'));cal.append(ring,copy);grid.append(cal);for(const [key,label] of [['protein','Protein'],['carbs','Carbs'],['fat','Fat']]){const card=el('div','glass food-macro-card'),goal=target(key);card.append(el('small','',label),el('strong','',fmt(sum[key],'g')),el('span','',goal?'of '+fmt(goal,'g'):'No target'));const bar=el('div','food-bar'),fill=el('i');fill.style.width=goal&&sum[key]!==null?Math.min(100,sum[key]/goal*100)+'%':'0%';bar.append(fill);card.append(bar);grid.append(card);}overview.append(grid);const extra=el('div','food-extra');for(const [key,label] of [['sugar','Sugar'],['fibre','Fibre'],['saturated','Saturated fat'],['salt','Salt']])extra.append(el('span','',label+' '+fmt(sum[key],'g')));overview.append(extra);}
+function renderOverview(){
+ const rows=foodState.entries.filter(e=>e.date===date),sum=C.total(rows.map(e=>e.nutrients)),kcal=target('kcal'),known=sum.kcal!==null;
+ const pct=kcal&&known?Math.min(100,Math.round(sum.kcal/kcal*100)):0,overview=$('foodOverview');overview.replaceChildren();
+ const grid=el('div','food-summary'),calStatus=goalStatus(sum.kcal,kcal,rows.length,'kcal');
+ const cal=el('div','glass food-cal-card status-'+calStatus),ring=el('div','food-ring'),number=el('strong','',fmt(sum.kcal));
+ ring.style.setProperty('--progress',pct+'%');ring.append(number);
+ const copy=el('div','food-cal-copy');
+ copy.append(el('small','','Calories'),el('strong','',kcal&&known?fmt(kcal-sum.kcal)+' remaining':known?fmt(sum.kcal)+' consumed':rows.length?'Nutrition incomplete':'Nothing logged yet'),el('span','',kcal?fmt(sum.kcal)+' / '+fmt(kcal)+' kcal'+(known?' · '+pct+'%':''): 'Set a calorie target'));
+ if(calStatus!=='neutral')copy.append(el('small','food-status-label',calStatus==='yellow'?'In progress':calStatus==='green'?'Within goal range':'Over goal'));
+ cal.append(ring,copy);grid.append(cal);
+ for(const [key,label] of [['protein','Protein'],['carbs','Carbs'],['fat','Fat']]){
+  const goal=target(key),status=goalStatus(sum[key],goal,rows.length,key),card=el('div','glass food-macro-card status-'+status);
+  card.append(el('small','',label),el('strong','',fmt(sum[key],'g')),el('span','',goal?'of '+fmt(goal,'g'):'No target'));
+  const bar=el('div','food-bar'),fill=el('i');fill.style.width=goal&&sum[key]!==null?Math.min(100,sum[key]/goal*100)+'%':'0%';bar.append(fill);card.append(bar);
+  if(status!=='neutral')card.append(el('small','food-status-label',status==='yellow'?'In progress':status==='green'?(key==='protein'&&sum[key]>goal?'Goal met':'Within range'):'Over goal'));
+  grid.append(card);
+ }
+ overview.append(grid);
+ const extra=el('div','food-extra');for(const [key,label] of [['sugar','Sugar'],['fibre','Fibre'],['saturated','Saturated fat'],['salt','Salt']])extra.append(el('span','',label+' '+fmt(sum[key],'g')));overview.append(extra);
+}
 function renderDiary(host){for(const meal of MEALS){const rows=foodState.entries.filter(e=>e.date===date&&e.meal===meal),sum=C.total(rows.map(e=>e.nutrients)),panel=el('div','glass panel food-meal'),head=el('div','food-meal-head'),heading=el('h2','',meal),actions=el('div','row'),tot=el('small','',fmt(sum.kcal,'kcal')+' · P '+fmt(sum.protein,'g')+' · C '+fmt(sum.carbs,'g')+' · F '+fmt(sum.fat,'g')),add=button(rows.length?'+ Add':'Add food','btn btn-quiet btn-small');add.title='Add to '+meal;add.onclick=()=>openFoodSearch(meal);actions.append(tot,add);head.append(heading,actions);panel.append(head);if(!rows.length)panel.classList.add('food-meal-empty');for(const entry of rows)panel.append(entryRow(entry));host.append(panel);}}
 function highlightEntry(id){requestAnimationFrame(()=>{const row=[...root.querySelectorAll('.food-entry')].find(x=>x.dataset.foodEntryId===id);if(row){row.classList.add('food-entry-highlight');row.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>row.classList.remove('food-entry-highlight'),1900);}});}
 function entryRow(entry){
@@ -35,7 +56,7 @@ function moveEntry(entry){const body=el('div'),[wrap,select]=selectField('Move t
 function copyEntry(entry){const body=el('div'),[wrap,day]=field('Copy to date',date,'date'),actions=el('div','food-form-actions'),cancel=button('Cancel','btn btn-quiet'),copy=button('Copy entry','btn btn-primary');body.append(wrap);cancel.onclick=closeModal;copy.onclick=()=>{if(!day.value){notify('Choose a date.');return;}const added={...structuredClone(entry),id:uid(),date:day.value,createdAt:new Date().toISOString()};foodState.entries.push(added);date=day.value;saveFood();closeModal();highlightEntry(added.id);notify('Copied to '+day.value+'.');};actions.append(cancel,copy);body.append(actions);showModal('Copy food entry',body);}
 function productRow(p,host){
  const row=el('div','food-product'),img=photo(p.image);if(img)row.append(img);
- const main=el('div','food-product-main');main.append(el('strong','',p.name),el('small','',(p.brand?p.brand+' · ':'')+(p.publicPreview?'Open Food Facts · details on selection':fmt(p.nutrients?.kcal,'kcal')+' / 100 '+(p.basis||'g'))+(p.barcode?' · '+p.barcode:'')));if(!p.publicPreview)main.append(el('small','food-product-macros','P '+fmt(p.nutrients?.protein,'g')+' · C '+fmt(p.nutrients?.carbs,'g')+' · F '+fmt(p.nutrients?.fat,'g')));
+ const main=el('div','food-product-main');main.append(el('strong','',p.name),el('small','',(p.brand?p.brand+' · ':'')+productNutritionLabel(p)+(p.barcode?' · '+p.barcode:'')));if(!p.publicPreview)main.append(el('small','food-product-macros','P '+fmt(p.nutrients?.protein,'g')+' · C '+fmt(p.nutrients?.carbs,'g')+' · F '+fmt(p.nutrients?.fat,'g')));if(p.category)main.append(el('small','food-product-category',p.category+' · USDA reference'));
  const actions=el('div','food-product-actions'),fav=button(p.favorite?'★':'☆','btn btn-quiet btn-small');fav.title='Favourite';fav.onclick=async()=>{try{const full=await resolvePublicProduct(p),saved=saveProduct(full);saved.favorite=!saved.favorite;saveFood();}catch(error){notify(error.message);}};
  const log=button('Log','btn btn-outline btn-small');log.onclick=async()=>{try{log.disabled=true;log.textContent='Loading…';openLog(await resolvePublicProduct(p));}catch(error){notify(error.message);}finally{log.disabled=false;log.textContent='Log';}};main.onclick=()=>log.click();main.tabIndex=0;main.setAttribute('role','button');main.setAttribute('aria-label','Log '+p.name);main.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();log.click();}};actions.append(fav,log);
  if(tab==='library'){
@@ -46,7 +67,35 @@ function productRow(p,host){
 }
 function localProducts(){return [...foodState.products];}
 function renderDiscover(host){const panel=el('div','glass panel food-panel'),h=el('h2','','Find food'),line=el('div','food-searchline'),input=el('input','field');input.placeholder='Product name, brand or barcode';input.value=query;input.setAttribute('aria-label','Find food');input.oninput=()=>{query=input.value;if(query.trim()!==searchedQuery){searchGeneration++;results=[];resultSource='';busy=false;}clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(tab==='discover')renderDiscoverInto(resultsBox);},250);};input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lookupSearch(input.value);}};const search=button('Search','btn btn-primary');search.onclick=()=>lookupSearch(input.value);const barcode=button('Barcode','btn btn-outline');barcode.onclick=openBarcode;line.append(input,search,barcode);const quick=el('div','food-form-actions');for(const [label,fn] of [['New product',()=>openProduct()],['From label photo',openLabel],['Saved meals',()=>setTab('meals')]]){const b=button(label,'btn btn-quiet btn-small');b.onclick=fn;quick.append(b);}const resultsBox=el('div');resultsBox.id='foodResults';panel.append(h,line,quick,resultsBox);host.append(panel);renderDiscoverInto(resultsBox);}
-function renderDiscoverInto(host){host.replaceChildren();const q=query.trim().toLowerCase(),all=localProducts(),local=q?all.filter(p=>[p.name,p.brand,p.barcode].some(v=>String(v||'').toLowerCase().includes(q))):all.sort((a,b)=>Number(b.favorite)-Number(a.favorite)||lastUsed(b.id)-lastUsed(a.id)).slice(0,12);host.append(el('div','food-result-head',q?'Your foods':'Favourites and recent foods'));if(!local.length)host.append(el('div','food-empty','No saved products match.'));for(const p of local)productRow(p,host);if(results.length){host.append(el('div','food-result-head',resultSource));for(const p of results)productRow(p,host);}if(busy)host.append(el('div','food-note','Searching Open Food Facts…'));}
+function renderDiscoverInto(host){
+ host.replaceChildren();
+ const q=query.trim().toLowerCase(),all=localProducts();
+ const local=q?all.filter(p=>[p.name,p.brand,p.barcode].some(v=>String(v||'').toLowerCase().includes(q))):all.sort((a,b)=>Number(b.favorite)-Number(a.favorite)||lastUsed(b.id)-lastUsed(a.id)).slice(0,12);
+ let staples=(window.FoodStaples||[]).filter(p=>q?[p.name,...p.aliases].some(v=>String(v).toLowerCase().includes(q)):stapleCategory==='All'||p.category===stapleCategory);
+ if(!q){
+  const categories=el('div','food-staple-categories');
+  for(const category of ['All','Vegetables','Meat & fish','Dairy & eggs','Fruit','Pantry']){
+   const chip=button(category,'food-category-chip'+(category===stapleCategory?' active':''));
+   chip.setAttribute('aria-pressed',String(category===stapleCategory));
+   chip.onclick=()=>{stapleCategory=category;renderDiscoverInto(host);};
+   categories.append(chip);
+  }
+  host.append(el('div','food-result-head','Everyday foods'),categories);
+  if(stapleCategory==='All'){
+   const featured=['Onion, raw','Chicken breast, raw','Whole milk','Red bell pepper, raw','Egg, raw'];
+   staples.sort((a,b)=>{const ai=featured.indexOf(a.name),bi=featured.indexOf(b.name);return (ai<0?100:ai)-(bi<0?100:bi);});
+   staples=staples.slice(0,10);
+  }
+ }
+ if(staples.length){
+  if(q)host.append(el('div','food-result-head','Everyday foods · USDA reference'));
+  for(const p of staples)productRow(p,host);
+ }
+ if(local.length){host.append(el('div','food-result-head',q?'Your foods':'Favourites and recent foods'));for(const p of local)productRow(p,host);}
+ else if(!staples.length&&!results.length&&!busy)host.append(el('div','food-empty',q?'No matches yet. Try searching public products.':'No saved foods yet.'));
+ if(results.length){host.append(el('div','food-result-head',resultSource));for(const p of results)productRow(p,host);}
+ if(busy)host.append(el('div','food-note','Searching Open Food Facts…'));
+}
 function lastUsed(id){return Math.max(0,...foodState.entries.filter(e=>e.product?.id===id).map(e=>Date.parse(e.createdAt)||0));}
 function renderLibrary(host){
  const panel=el('div','glass panel food-panel');panel.append(el('h2','','My foods'));
@@ -63,7 +112,7 @@ function snapshotProduct(p){const copy=structuredClone(p);if(copy.image?.startsW
 function field(label,value='',type='text'){const wrap=el('label','food-field',label),input=el('input','field');input.type=type;input.value=value??'';wrap.append(input);return [wrap,input];}
 function numericField(label,value){const [w,i]=field(label,value??'','number');i.min='0';i.step='any';i.inputMode='decimal';return [w,i];}
 function selectField(label,options,value){const wrap=el('label','food-field',label),select=el('select','field');for(const [v,t] of options){const opt=el('option','',t);opt.value=v;select.append(opt);}select.value=value;wrap.append(select);return [wrap,select];}
-function openProduct(p=null,prefill={}){
+function openProduct(p=null,prefill={},logEntry=null){
  const original=p||{},body=el('div','food-product-form'),grid=el('div','food-form-grid'),fields={};
  const add=(key,label,value,type='text')=>{const [wrap,input]=type==='number'?numericField(label,value):field(label,value,type);grid.append(wrap);fields[key]=input;};
  add('name','Product name',prefill.name??original.name??'');
@@ -95,7 +144,7 @@ function openProduct(p=null,prefill={}){
   let image=original.image||'';if(fields.image.value.startsWith('https://'))image=fields.image.value;
   try{if(photoInput.files?.[0])image=await compressProductImage(photoInput.files[0]);}catch(error){notify(error.message);return;}
   const next={...original,name,brand:fields.brand.value.trim(),barcode,basis:fields.basis.value,nutrients,serving:serving?{amount:serving,unit:fields.basis.value}:null,package:pack?{amount:pack,unit:fields.basis.value}:null,image,source:'Private',updatedAt:new Date().toISOString()};
-  const saved=saveProduct(next);saveFood();closeModal();openLog(saved);
+  const saved=saveProduct(next);saveFood();closeModal();openLog(saved,logEntry);
  };
  actions.append(photoBtn,cancel,saveBtn);body.append(actions);showModal(original.id?'Edit product':'Create product',body);
 }
@@ -115,6 +164,8 @@ function openLog(product,entry=null){
  const p=structuredClone(product),body=el('div','food-log-body');
  const productHead=el('div','food-log-product'),img=photo(p.image),productText=el('div');
  if(img)productHead.append(img);productText.append(el('strong','',p.name),el('small','',(p.brand?p.brand+' · ':'')+'Per 100 '+p.basis+': '+fmt(p.nutrients?.kcal,'kcal')));productHead.append(productText);body.append(productHead);
+ const missingCalories=C.n(p.nutrients?.kcal)===null;
+ if(missingCalories){const warning=el('div','food-missing-nutrition');warning.append(el('strong','','Calories are missing for this product'),el('span','','The public listing has no usable calorie value. Add the package details to see a live preview.'));const addDetails=button('Add nutrition details','btn btn-outline');addDetails.onclick=()=>openProduct(p,{},entry);warning.append(addDetails);body.append(warning);}
  const quantityGroup=el('div','food-quantity-group'),[amountWrap,amount]=numericField('Amount',entry?.quantity?.amount??100),[unitWrap,unit]=selectField('Unit',C.units(p).map(x=>[x,x==='serving'?'Serving':x==='piece'?'Piece':x==='package'?'Package':x]),entry?.quantity?.unit||p.basis);
  amount.min='0.01';amount.setAttribute('aria-label','Quantity');amountWrap.classList.add('food-amount-field');unitWrap.classList.add('food-unit-field');
  const quantityLine=el('div','food-quantity-line'),minus=button('−','btn btn-outline food-stepper'),plus=button('+','btn btn-outline food-stepper');minus.setAttribute('aria-label','Decrease amount');plus.setAttribute('aria-label','Increase amount');
@@ -127,9 +178,9 @@ function openLog(product,entry=null){
  quantityGroup.append(presets);body.append(quantityGroup);
  const preview=el('div','food-log-preview');preview.setAttribute('aria-live','polite');body.append(preview);
  const meta=el('div','food-form-grid'),[mealWrap,meal]=selectField('Meal',MEALS.map(x=>[x,x]),entry?.meal||foodState.preferences.meal||'Breakfast'),[dateWrap,day]=field('Date',entry?.date||date,'date');meta.append(mealWrap,dateWrap);body.append(meta);
- function update(){const values=C.convert(p,amount.value,unit.value),goal=target('kcal'),otherEntries=foodState.entries.filter(e=>e.date===day.value&&e.id!==entry?.id),existing=otherEntries.length?C.total(otherEntries.map(e=>e.nutrients)).kcal:0;let context='';if(values&&goal&&values.kcal!==null&&existing!==null)context=fmt(goal-existing-values.kcal)+' kcal remaining after logging';else if(!values)context='Enter an amount above zero to see nutrition.';nutritionPreview(preview,values,context);for(const chip of presets.children)chip.classList.toggle('active',chip.textContent===amount.value+' '+unit.value);}
+ function update(){const values=C.convert(p,amount.value,unit.value),goal=target('kcal'),otherEntries=foodState.entries.filter(e=>e.date===day.value&&e.id!==entry?.id),existing=otherEntries.length?C.total(otherEntries.map(e=>e.nutrients)).kcal:0;let context='';if(missingCalories)context='Nutrition is unavailable until you add the package details.';else if(values&&goal&&values.kcal!==null&&existing!==null)context=fmt(goal-existing-values.kcal)+' kcal remaining after logging';else if(!values)context='Enter an amount above zero to see nutrition.';nutritionPreview(preview,values,context);for(const chip of presets.children)chip.classList.toggle('active',chip.textContent===amount.value+' '+unit.value);}
  amount.oninput=update;unit.onchange=()=>{drawPresets();update();};day.onchange=update;drawPresets();update();
- const actions=el('div','food-form-actions food-log-actions'),cancel=button('Cancel','btn btn-quiet'),confirm=button(entry?'Save changes':'Log food','btn btn-primary');cancel.onclick=closeModal;
+ const actions=el('div','food-form-actions food-log-actions'),cancel=button('Cancel','btn btn-quiet'),confirm=button(entry?'Save changes':'Log food','btn btn-primary');cancel.onclick=closeModal;confirm.disabled=missingCalories;confirm.title=missingCalories?'Add calorie details to log this product':'';
  confirm.onclick=()=>{const values=C.convert(p,amount.value,unit.value);if(!values){notify('Enter a valid quantity and unit.');return;}if(!day.value){notify('Choose a date.');return;}const record={id:entry?.id||uid(),date:day.value,meal:meal.value,product:snapshotProduct(p),quantity:{amount:Number(amount.value),unit:unit.value},nutrients:values,createdAt:entry?.createdAt||new Date().toISOString()};if(entry)foodState.entries=foodState.entries.map(x=>x.id===entry.id?record:x);else foodState.entries.push(record);foodState.preferences.meal=meal.value;saveProduct(p);date=day.value;tab='diary';saveFood();closeModal();highlightEntry(record.id);notify((entry?'Updated ':'Logged ')+fmt(record.quantity.amount,record.quantity.unit)+' '+p.name+'.');};actions.append(cancel,confirm);body.append(actions);showModal(entry?'Edit food entry':'Log food',body);amount.focus();amount.select();
 }
 const offFields='code,product_name,product_name_de,product_name_en,brands,image_front_small_url,image_url,nutriments,nutrition_data_per,serving_size,quantity,ingredients_text,allergens';
