@@ -15,6 +15,14 @@
 @media(max-width:700px){.food-product-actions-footer{bottom:-16px;margin:0 -16px -16px;padding:12px 16px 16px}.food-product-actions-footer .btn-primary{flex:1}}
 .food-meal-empty .food-meal-head .btn,.food-meal-head .btn{border:1px solid rgba(225,239,255,.42);background:rgba(225,239,255,.13);color:#f0f6ff;min-height:40px;padding:8px 12px}
 .food-meal-head .btn:hover{background:rgba(225,239,255,.23);border-color:rgba(245,251,255,.7)}
+.food-meal:not(.food-meal-expanded) .food-meal-head{margin-bottom:0}
+.food-meal-toggle{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--control-height);padding:0;border:0;background:transparent;color:var(--text);font-size:inherit;font-weight:var(--weight-bold);text-align:left;cursor:pointer}
+.food-meal-toggle:hover{color:var(--accent)}
+.food-meal-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--radius-input)}
+.food-meal-chevron{display:block;width:var(--space-2);height:var(--space-2);border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s ease}
+.food-meal-expanded .food-meal-chevron{transform:rotate(45deg)}
+.food-meal-body[hidden]{display:none}
+@media(max-width:700px){.food-meal-head{flex-wrap:wrap}.food-meal-head .row{min-width:0;flex-wrap:wrap;justify-content:flex-end}.food-meal-head small{line-height:1.3}}
 .food-datebar .btn,.food-tabs .btn{border-color:rgba(223,238,255,.34);background:rgba(221,237,255,.085)}
 .food-tabs .btn{min-height:42px;font-size:12px}
 .food-datebar .btn:hover,.food-tabs .btn:hover{background:rgba(221,237,255,.18)}

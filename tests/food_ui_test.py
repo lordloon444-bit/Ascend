@@ -27,6 +27,12 @@ with sync_playwright() as p:
  assert page.locator('#page-daily.active').count()==1
  page.locator('.mobile-nav [data-page="food"]').click()
  assert page.locator('#page-food.active').count()==1
+ assert page.locator('.food-meal-toggle[aria-expanded="false"]').count()==4
+ page.get_by_role('button',name='Breakfast').click()
+ assert page.locator('.food-meal[data-meal="Breakfast"] .food-meal-toggle').get_attribute('aria-expanded')=='true'
+ page.locator('.mobile-nav [data-page="daily"]').click()
+ page.locator('.mobile-nav [data-page="food"]').click()
+ assert page.locator('.food-meal-toggle[aria-expanded="false"]').count()==4
  assert page.locator('#foodOverview').inner_text().find('1,600')>=0
  page.locator('#foodAdd').click()
  page.get_by_role('button',name='New product').click()
@@ -49,6 +55,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Log food').click()
  assert 'Logged 150 g Homemade oats' in page.locator('#toast').inner_text()
  assert 'Homemade oats' in page.locator('#foodContent').inner_text()
+ assert page.locator('.food-meal[data-meal="Breakfast"] .food-meal-toggle').get_attribute('aria-expanded')=='true'
  assert '600' in page.locator('#foodOverview').inner_text()
  page.get_by_role('button',name='Edit',exact=True).click()
  page.get_by_label('Quantity').fill('100')
