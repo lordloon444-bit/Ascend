@@ -22,7 +22,10 @@
 .food-meal-chevron{display:block;width:var(--space-2);height:var(--space-2);border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s ease}
 .food-meal-expanded .food-meal-chevron{transform:rotate(45deg)}
 .food-meal-body[hidden]{display:none}
+.food-meal:has(.food-entry-more[open]){position:relative;z-index:2}
+.food-entry-more[open]{z-index:3}
 @media(max-width:700px){.food-meal-head{flex-wrap:wrap}.food-meal-head .row{min-width:0;flex-wrap:wrap;justify-content:flex-end}.food-meal-head small{line-height:1.3}}
+@media(max-width:700px){.food-entry-menu{top:auto;bottom:calc(100% + var(--space-2))}}
 .food-datebar .btn,.food-tabs .btn{border-color:rgba(223,238,255,.34);background:rgba(221,237,255,.085)}
 .food-tabs .btn{min-height:42px;font-size:12px}
 .food-datebar .btn:hover,.food-tabs .btn:hover{background:rgba(221,237,255,.18)}

@@ -62,6 +62,9 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Save changes').click()
  assert '400' in page.locator('#foodOverview').inner_text()
  page.get_by_text('More',exact=True).click()
+ for action in page.locator('.food-entry-more[open] .food-entry-menu button').all():
+  action.scroll_into_view_if_needed()
+  assert action.evaluate('el => {const box=el.getBoundingClientRect(), hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);return hit===el||el.contains(hit)}'),action.inner_text()
  page.get_by_role('button',name='Duplicate').click()
  assert page.locator('.food-entry').count()==2
  page.get_by_text('More',exact=True).first.click()
