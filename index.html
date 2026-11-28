@@ -401,6 +401,73 @@ button,input,select,textarea,label{touch-action:manipulation}
 .reorder-item.sort-held .sort-grip{cursor:grabbing}
 .workout-tab.reorder-item.sort-held{transform:scale(1.025)}
 #workoutDayLimit:after{content:' · Hold a day to reorder';color:#a5bad4;font-weight:500}
+.journal-compose-toggle{display:none}
+.workout-plan-manager{border:1px solid rgba(220,235,255,.24);border-radius:13px;background:rgba(218,234,255,.06);margin:3px 0 16px}
+.workout-plan-manager>summary{cursor:pointer;color:#e1edff;font-size:12px;font-weight:700;list-style:none;padding:12px 15px;min-height:43px;display:flex;align-items:center;justify-content:space-between}
+.workout-plan-manager>summary::-webkit-details-marker{display:none}
+.workout-plan-manager>summary:after{content:'⌄';font-size:19px;line-height:1;transition:transform .2s}
+.workout-plan-manager[open]>summary:after{transform:rotate(180deg)}
+.workout-plan-manager>summary:hover,.workout-plan-manager[open]>summary{background:rgba(225,239,255,.1)}
+.workout-plan-manager .workout-plan-controls,.workout-plan-manager .workout-day-edit{margin:0 13px 13px}
+.workout-tabs{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:2px 1px 8px;margin-bottom:8px}
+.workout-tab{flex:0 0 auto;min-width:105px;max-width:170px;scroll-snap-align:start}
+.goal-hero{padding:20px 25px;margin-bottom:15px}
+.goal-hero h2{font-size:clamp(21px,2.6vw,28px);margin:0 0 16px;max-width:940px}
+.affirm-layout{margin:0 auto;width:min(100%,1000px)}
+.affirm-card{min-height:270px;padding:34px 42px}
+.affirm-text{margin:13px 0 18px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-quiet{border-color:rgba(217,234,255,.24);background:rgba(217,234,255,.055)}
+.btn-quiet:hover{border-color:rgba(217,234,255,.5);background:rgba(217,234,255,.13)}
+.btn:focus-visible,.workout-plan-manager>summary:focus-visible{outline:2px solid #e5f2ff;outline-offset:2px}
+.goal-item.is-editing{align-items:flex-start}
+.goal-item.is-editing .goal-item-body{display:grid;gap:7px}
+.goal-item.is-editing .row{flex-wrap:wrap}
+@media(max-width:700px){
+ .main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .mobile-nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;border-radius:18px 18px 0 0;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px max(7px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-right))}
+ .mobile-nav button{min-height:55px;padding:6px 2px;gap:4px;font-size:10px;font-weight:620;letter-spacing:0}
+ .mobile-nav button svg{width:20px;height:20px}
+ .mobile-nav button.active{transform:none}
+ .page-head{margin-bottom:15px}
+ .page-head h1{margin:5px 0 4px;font-size:clamp(30px,8vw,37px)}
+ .panel{padding:16px}
+ .btn{min-height:44px;font-size:13px}
+ .btn-small{min-height:40px;font-size:12px}
+ .field{font-size:16px}
+ .journal-compose-toggle{display:inline-flex}
+ .journal-composer:not(.journal-compose-open) .journal-form{display:none}
+ .journal-composer .panel-header{margin-bottom:0}
+ .journal-composer.journal-compose-open .panel-header{margin-bottom:15px}
+ .journal-form textarea{min-height:135px}
+ .journal-list{max-height:none}
+ .fitness-hero{margin-bottom:10px}
+ .stat{padding:10px}
+ .stat strong{margin:5px 0 1px}
+ .stat small{display:none}
+ .fitness-controls{margin-bottom:10px}
+ .fitness-controls .micro{margin-bottom:4px}
+ .fitness-controls .row{gap:5px}
+ .fitness-controls .btn-small{padding:7px 9px}
+ .workout-tabs{margin-bottom:6px}
+ .workout-tab{min-width:91px;min-height:44px;padding:8px 10px}
+ .workout-head h2{margin:0}
+ .workout-plan-manager{margin-bottom:11px}
+ .set-row .field{font-size:16px}
+ .goal-hero{padding:17px 18px;margin-bottom:12px}
+ .goal-hero h2{font-size:19px;line-height:1.3;margin:0 0 13px}
+ .goal-add{gap:8px}
+ .goal-add .field{min-height:42px}
+ .goal-add .date{max-width:145px;min-width:140px}
+ .goal-add .btn{width:auto;flex:1}
+ .affirm-layout,#page-affirmations .affirm-layout{min-height:0}
+ .affirm-card,#page-affirmations .affirm-card{flex:none;min-height:0;padding:30px 22px}
+ .affirm-card:before{font-size:74px}
+ .quote-mark{font-size:60px}
+ .affirm-text{font-size:clamp(22px,6vw,28px);margin:13px 0 17px}
+ .affirm-controls .field{min-height:44px}
+}
+@media(max-width:360px){.mobile-nav button{font-size:9px}.mobile-nav button svg{width:19px;height:19px}}
 </style>
 <link rel="stylesheet" href="food.css">
 </head>
@@ -469,7 +536,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 </section>
 <section class="page" id="page-journal">
 <div class="page-head"><div><h1>Journal<span>.</span></h1></div><div class="page-count visually-quiet-hidden" id="journalTotal">0 ENTRIES</div></div>
-<div class="cols"><div class="glass panel"><div class="panel-header"><h2 id="editorTitle">NEW ENTRY</h2><small class="visually-quiet-hidden" id="editHint">Saved on this device</small></div>
+<div class="cols"><div class="glass panel journal-composer"><div class="panel-header"><h2 id="editorTitle">NEW ENTRY</h2><button class="btn btn-outline journal-compose-toggle" id="journalComposeToggle" type="button" aria-expanded="false" aria-controls="journalForm">Write entry</button><small class="visually-quiet-hidden" id="editHint">Saved on this device</small></div>
 <form class="journal-form" id="journalForm"><input class="field" id="journalTitle" maxlength="160" placeholder="Entry title" required=""/><textarea class="field" id="journalText" maxlength="150000" placeholder="What's on your mind today?"></textarea><div class="row between wrap"><label class="btn btn-outline" for="journalUpload"><svg><use href="#i-paperclip"></use></svg> Attach files</label><input accept=".txt,.md,.pdf,.doc,.docx,.rtf,.odt,.csv,.json,.jpg,.jpeg,.png,.webp,.heic,.gif,.xlsx,.xls,.ppt,.pptx,.zip,.mp3,.mp4" class="file-input" id="journalUpload" multiple="" type="file"/></div><div class="attach-list" id="draftAttachments"></div><div class="journal-actions"><button class="btn btn-quiet hidden" id="cancelEdit" type="button">Cancel editing</button><button class="btn btn-primary" type="submit"><svg><use href="#i-check"></use></svg> Save entry</button></div></form>
 </div><div class="glass panel"><div class="panel-header"><h2>YOUR ENTRIES</h2><small class="visually-quiet-hidden" id="entryCount">0 saved</small></div><div class="journal-toolbar"><input aria-label="Search journal entries" class="field" id="journalSearch" placeholder="Search your entries…"/></div><div class="journal-list" id="journalList"></div></div></div>
 </section>
@@ -477,7 +544,7 @@ button,input,select,textarea,label{touch-action:manipulation}
 <div class="page-head"><div><h1>Fitness Tracker<span>.</span></h1></div></div>
 <div class="fitness-hero"><div class="glass stat"><label>SETS LOGGED</label><strong class="counter" id="statSets">0</strong><small>This training week</small></div><div class="glass stat"><label>WEEKLY VOLUME</label><strong class="counter" id="statVolume">0</strong><small>kg × reps</small></div><div class="glass stat"><label>VS LAST WEEK</label><strong class="counter" id="statDiff">—</strong><small>Total volume</small></div></div>
 <div class="glass panel"><div class="fitness-controls"><div><label class="micro" for="weekPicker">WEEK STARTING</label><input class="field" id="weekPicker" type="date"/></div><div class="row wrap"><button class="btn btn-outline btn-small" id="prevWeek"><svg><use href="#i-chevron"></use></svg> Prev</button><button class="btn btn-outline btn-small" id="currentWeek">This week</button><button class="btn btn-outline btn-small" id="nextWeek">Next <svg style="transform:rotate(180deg)"><use href="#i-chevron"></use></svg></button></div></div>
-<div class="workout-plan-controls"><div><div class="page-kicker">YOUR TRAINING PLAN</div><h2>Workout days</h2><span id="workoutDayLimit">4 of 7 days</span></div><button class="btn btn-outline btn-small" id="addWorkoutDay" type="button"><svg><use href="#i-plus"></use></svg>Add workout day</button></div><div aria-label="Workout days" class="workout-tabs" id="workoutTabs"></div><div class="workout-head"><div><div class="eyebrow visually-quiet-hidden" id="workoutDate">YOUR TRAINING PLAN</div><h2 id="workoutTitle">Push A</h2><p class="visually-quiet-hidden" id="workoutDescription">Compare sets with last week.</p></div><div class="badge" id="workoutSetCount">0 sets logged</div></div><div class="workout-day-edit"><label for="workoutDayName">RENAME THIS DAY</label><input class="field" id="workoutDayName" maxlength="50" aria-label="Workout name"><button class="btn btn-quiet btn-small" id="removeWorkoutDay" type="button">Remove day</button></div>
+<div aria-label="Workout days" class="workout-tabs" id="workoutTabs"></div><div class="workout-head"><div><div class="eyebrow visually-quiet-hidden" id="workoutDate">YOUR TRAINING PLAN</div><h2 id="workoutTitle">Push A</h2><p class="visually-quiet-hidden" id="workoutDescription">Compare sets with last week.</p></div><div class="badge" id="workoutSetCount">0 sets logged</div></div><details class="workout-plan-manager" id="workoutPlanManager"><summary>Manage workout days</summary><div class="workout-plan-controls"><div><div class="page-kicker">YOUR TRAINING PLAN</div><h2>Workout days</h2><span id="workoutDayLimit">4 of 7 days</span></div><button class="btn btn-outline btn-small" id="addWorkoutDay" type="button"><svg><use href="#i-plus"></use></svg>Add workout day</button></div><div class="workout-day-edit"><label for="workoutDayName">RENAME THIS DAY</label><input class="field" id="workoutDayName" maxlength="50" aria-label="Workout name"><button class="btn btn-outline btn-small" id="removeWorkoutDay" type="button">Remove day</button></div></details>
 <div id="exerciseList"></div><div class="fitness-bottom"><button class="btn btn-outline" id="addExercise"><svg><use href="#i-plus"></use></svg>Add exercise</button><button class="btn btn-quiet" id="resetTemplate" title="Restore the suggested exercises for this day">Restore starter exercises</button></div>
 </div>
 </section>
@@ -564,8 +631,10 @@ function safeRender(name,fn){try{fn();}catch(err){console.error(name+' render er
 // Navigation deliberately uses static page shells. An individual page failure cannot blank the others.
 const pageNames=['daily','journal','fitness','food','goals','affirmations'];
 let pageName='daily';
-function navigate(next){if(!pageNames.includes(next))return;pageName=next;document.querySelectorAll('section.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+next));document.querySelectorAll('[data-page]').forEach(btn=>{let on=btn.dataset.page===next;btn.classList.toggle('active',on);btn.setAttribute('aria-current',on?'page':'false');});closeDialog(false);document.querySelector('.main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});if(next==='daily')safeRender('Daily Tracker',renderDaily);if(next==='food'&&typeof renderFood==='function')safeRender('Food',renderFood);}
+function navigate(next,updateHistory=true){if(!pageNames.includes(next))return;pageName=next;document.querySelectorAll('section.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+next));document.querySelectorAll('[data-page]').forEach(btn=>{let on=btn.dataset.page===next;btn.classList.toggle('active',on);btn.setAttribute('aria-current',on?'page':'false');});if(updateHistory&&location.hash!=='#'+next){try{history.pushState(null,'','#'+next);}catch(e){}}closeDialog(false);document.querySelector('.main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});if(next==='daily')safeRender('Daily Tracker',renderDaily);if(next==='food'&&typeof renderFood==='function')safeRender('Food',renderFood);}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+window.addEventListener('popstate',()=>navigate(location.hash.slice(1)||'daily',false));
+window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'daily',false));
 $('dateLabel').textContent=formatDate(new Date());
 
 let dialogOrigin=null;let dialogIndex=0;
@@ -578,7 +647,9 @@ async function filePut(record){let db=await getFileDB();if(!db)throw new Error('
 async function fileGet(id){let db=await getFileDB();if(!db)throw new Error('File storage not available');return new Promise((resolve,reject)=>{let req=db.transaction('files').objectStore('files').get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function fileDelete(id){let db=await getFileDB();if(!db)return;return new Promise(resolve=>{let tx=db.transaction('files','readwrite');tx.objectStore('files').delete(id);tx.oncomplete=resolve;tx.onerror=resolve;});}
 function shortSize(n){return n<1024?n+' B':n<1024*1024?(n/1024).toFixed(0)+' KB':(n/1024/1024).toFixed(1)+' MB';}
-function resetJournal(){editId=null;draftFiles=[];existingFiles=[];$('journalTitle').value='';$('journalText').value='';$('editorTitle').textContent='NEW ENTRY';$('editHint').textContent='Saved on this device';$('cancelEdit').classList.add('hidden');$('journalUpload').value='';renderDraftFiles();}
+function setJournalComposer(open){document.querySelector('.journal-composer').classList.toggle('journal-compose-open',open);$('journalComposeToggle').setAttribute('aria-expanded',String(open));$('journalComposeToggle').textContent=open?'Hide editor':'Write entry';}
+$('journalComposeToggle').addEventListener('click',()=>{const open=!document.querySelector('.journal-composer').classList.contains('journal-compose-open');setJournalComposer(open);if(open)$('journalTitle').focus();});
+function resetJournal(){editId=null;draftFiles=[];existingFiles=[];$('journalTitle').value='';$('journalText').value='';$('editorTitle').textContent='NEW ENTRY';$('editHint').textContent='Saved on this device';$('cancelEdit').classList.add('hidden');$('journalUpload').value='';renderDraftFiles();setJournalComposer(false);}
 function renderDraftFiles(){let list=$('draftAttachments');list.replaceChildren();const all=[...existingFiles.map(m=>({...m,existing:true})),...draftFiles.map(m=>({name:m.name,size:m.size,id:m.draftId,existing:false}))];all.forEach(m=>{
  let chip=node('span','attachment',m.name+' · '+shortSize(m.size));let del=button('×','small-x');del.setAttribute('aria-label','Remove '+m.name);del.addEventListener('click',()=>{if(m.existing)existingFiles=existingFiles.filter(x=>x.id!==m.id);else draftFiles=draftFiles.filter(x=>x.draftId!==m.id);renderDraftFiles()});chip.append(del);list.append(chip);
 });}
@@ -596,7 +667,7 @@ $('journalForm').addEventListener('submit',async e=>{e.preventDefault();const ti
 function renderJournal(){let list=$('journalList');list.replaceChildren();let q=$('journalSearch').value.trim().toLowerCase();const filtered=entries.filter(e=>[e.title,e.text].join(' ').toLowerCase().includes(q)).sort((a,b)=>new Date(b.created)-new Date(a.created));$('journalTotal').textContent=`${entries.length} ${entries.length===1?'ENTRY':'ENTRIES'}`;$('entryCount').textContent=`${entries.length} saved`;
  if(!filtered.length){let e=node('div','empty');e.innerHTML=icon('book');e.append(node('strong','',q?'No matching entries':'Your story starts here'),node('div','',q?'Try a different search.':'Write your first reflection, or attach a document.'));list.append(e);return;}
  filtered.forEach(entry=>{let card=node('article','journal-entry');card.append(node('time','',formatDate(new Date(entry.created))));card.append(node('h3','',entry.title));if(entry.text){const p=node('p','',entry.text.length>250?entry.text.slice(0,250)+'…':entry.text);card.append(p);}if((entry.attachments||[]).length){let files=node('div','file-pills');entry.attachments.forEach(a=>{const b=withIcon(a.name,'download','btn btn-outline btn-small');b.title='Download '+a.name;b.onclick=()=>downloadAttachment(a);files.append(b)});card.append(files);}
- let actions=node('div','entry-actions');let ed=withIcon('Edit','edit','btn btn-quiet btn-small');ed.onclick=()=>{editId=entry.id;existingFiles=[...(entry.attachments||[])];draftFiles=[];$('journalTitle').value=entry.title;$('journalText').value=entry.text;$('editorTitle').textContent='EDIT ENTRY';$('editHint').textContent='Last updated '+formatDate(new Date(entry.updated));$('cancelEdit').classList.remove('hidden');renderDraftFiles();$('journalTitle').focus();document.querySelector('.main').scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});};
+ let actions=node('div','entry-actions');let ed=withIcon('Edit','edit','btn btn-quiet btn-small');ed.onclick=()=>{editId=entry.id;existingFiles=[...(entry.attachments||[])];draftFiles=[];$('journalTitle').value=entry.title;$('journalText').value=entry.text;$('editorTitle').textContent='EDIT ENTRY';$('editHint').textContent='Last updated '+formatDate(new Date(entry.updated));$('cancelEdit').classList.remove('hidden');renderDraftFiles();setJournalComposer(true);$('journalTitle').focus();document.querySelector('.main').scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});};
  let del=withIcon('Delete','trash','btn btn-quiet btn-small');del.style.color='#e6aeb8';del.onclick=()=>{if(!confirm('Delete this journal entry and its files?'))return;entries=entries.filter(x=>x.id!==entry.id);(entry.attachments||[]).forEach(a=>fileDelete(a.id));save('journal',entries);if(editId===entry.id)resetJournal();renderJournal();notify('Entry deleted.');};actions.append(ed,del);card.append(actions);list.append(card);
  });}
 $('journalSearch').addEventListener('input',renderJournal);
@@ -642,7 +713,7 @@ function holdToReorder(row,container,onDrop){
  row.addEventListener('touchend',e=>{if(active)e.preventDefault();finish();},{passive:false});row.addEventListener('touchcancel',finish);
  row.addEventListener('mousedown',e=>{if(e.button!==0||(e.target.closest('button,input,select,textarea,a')&&e.target.closest('button,input,select,textarea,a')!==row))return;start(e.clientX,e.clientY);const moving=ev=>{if(active)ev.preventDefault();move(ev.clientX,ev.clientY);};const ending=()=>{document.removeEventListener('mousemove',moving);document.removeEventListener('mouseup',ending);finish();};document.addEventListener('mousemove',moving);document.addEventListener('mouseup',ending);});
 }
-function renderTabs(){let tabs=$('workoutTabs');tabs.replaceChildren();splits.forEach(s=>{let tab=node('button','workout-tab reorder-item'+(s.key===selectedSplit?' active':''));tab.type='button';tab.dataset.sortKey=s.key;tab.title='Hold and drag to reorder workout days';tab.append(node('span','',s.title));tab.setAttribute('aria-pressed',String(s.key===selectedSplit));tab.addEventListener('click',()=>{selectedSplit=s.key;renderWorkout()});holdToReorder(tab,tabs,keys=>{splits.sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));saveWorkouts();renderTabs();});tabs.append(tab);});$('workoutDayLimit').textContent=splits.length+' of 7 days';$('addWorkoutDay').disabled=splits.length>=7;$('removeWorkoutDay').disabled=splits.length<=1;}
+function renderTabs(){let tabs=$('workoutTabs');tabs.replaceChildren();splits.forEach(s=>{let tab=node('button','workout-tab reorder-item'+(s.key===selectedSplit?' active':''));tab.type='button';tab.dataset.sortKey=s.key;tab.title='Hold and drag to reorder workout days';tab.append(node('span','',s.title));tab.setAttribute('aria-pressed',String(s.key===selectedSplit));tab.addEventListener('click',()=>{selectedSplit=s.key;renderWorkout()});holdToReorder(tab,tabs,keys=>{splits.sort((a,b)=>keys.indexOf(a.key)-keys.indexOf(b.key));saveWorkouts();renderTabs();});tabs.append(tab);});const active=tabs.querySelector('.active');if(active)tabs.scrollLeft=active.offsetLeft-tabs.offsetLeft-Math.max(0,(tabs.clientWidth-active.clientWidth)/2);$('workoutDayLimit').textContent=splits.length+' of 7 days';$('addWorkoutDay').disabled=splits.length>=7;$('removeWorkoutDay').disabled=splits.length<=1;}
 function renderWorkout(){const selected=splits.find(s=>s.key===selectedSplit),session=getSession(),past=prevSession(selectedWeek,selectedSplit);renderTabs();$('weekPicker').value=selectedWeek;$('workoutTitle').textContent=selected.title;$('workoutDescription').textContent=selected.type;$('workoutDate').textContent=`WEEK OF ${formatDate(parseDate(selectedWeek)).toUpperCase()}`;
  $('workoutDayName').value=selected.title;
  $('workoutSetCount').textContent=`${session.reduce((n,e)=>n+e.sets.filter(validSet).length,0)} sets logged`;const list=$('exerciseList');list.replaceChildren();
@@ -661,14 +732,14 @@ $('weekPicker').addEventListener('change',e=>{if(e.target.value)pickWeek(e.targe
 $('addExercise').addEventListener('click',()=>{const id=uid(),name='New exercise';getSession().push({id,name,sets:[{weight:'',reps:''},{weight:'',reps:''},{weight:'',reps:''}]});splits.find(x=>x.key===selectedSplit).exercises.push({id,name});saveWorkouts();renderWorkout();});
 $('resetTemplate').addEventListener('click',()=>{if(!confirm('Replace this workout day with the starter exercise list? Your saved sets for this day will be lost.'))return;workouts[selectedWeek][selectedSplit]=seedSession(selectedSplit);saveWorkouts();renderWorkout();});
 $('workoutDayName').addEventListener('change',e=>{const name=e.target.value.trim();if(!name){e.target.value=splits.find(x=>x.key===selectedSplit).title;return;}splits.find(x=>x.key===selectedSplit).title=name;saveWorkouts();$('workoutTitle').textContent=name;renderTabs();});
-$('addWorkoutDay').addEventListener('click',()=>{if(splits.length>=7)return;const day={key:'day-'+uid(),title:'Workout '+(splits.length+1),type:'Custom workout',exercises:[]};splits.push(day);selectedSplit=day.key;saveWorkouts();renderWorkout();$('workoutDayName').focus();$('workoutDayName').select();});
+$('addWorkoutDay').addEventListener('click',()=>{if(splits.length>=7)return;const day={key:'day-'+uid(),title:'Workout '+(splits.length+1),type:'Custom workout',exercises:[]};splits.push(day);selectedSplit=day.key;saveWorkouts();renderWorkout();$('workoutPlanManager').open=true;$('workoutDayName').focus();$('workoutDayName').select();});
 $('removeWorkoutDay').addEventListener('click',()=>{if(splits.length<=1)return;const day=splits.find(x=>x.key===selectedSplit);if(!confirm('Remove '+day.title+' from your plan? Past workout records will be kept.'))return;splits.splice(splits.indexOf(day),1);selectedSplit=splits[0].key;saveWorkouts();renderWorkout();});
 
 // Goals and checkmarks.
 let goalItems=read('goals',[]);if(!Array.isArray(goalItems))goalItems=[];
 function renderGoals(){const list=$('goalList');list.replaceChildren();const sorted=[...goalItems].sort((a,b)=>a.sortOrder!=null||b.sortOrder!=null?(a.sortOrder??Number.MAX_SAFE_INTEGER)-(b.sortOrder??Number.MAX_SAFE_INTEGER):Number(a.done)-Number(b.done)||String(a.created).localeCompare(String(b.created)));let completed=goalItems.filter(x=>x.done).length,total=goalItems.length,percent=total?Math.round(completed/total*100):0;$('goalsTotal').textContent=`${total} ${total===1?'GOAL':'GOALS'}`;$('goalDoneCount').textContent=`${completed} completed`;$('progressText').textContent=`${completed} of ${total} goals completed`;$('progressPercent').textContent=percent+'%';$('goalProgress').style.width=percent+'%';$('goalMotivation').textContent=total&&completed===total?'You followed through. Every checkmark is a promise kept.':total&&completed>0?'Progress is built through action. Keep showing up for yourself.':"You don't have to do everything today. You just have to keep moving.";
  if(!total){const box=node('div','goal-empty');const e=node('div','empty');e.innerHTML=icon('target');e.append(node('strong','','Your checklist is ready'),node('div','','Add your first goal above.'));box.append(e);list.append(box);return;}
- sorted.forEach(g=>{const row=node('div','goal-item reorder-item'+(g.done?' done':'')),checkbox=node('input');row.dataset.sortKey=g.id;checkbox.type='checkbox';checkbox.checked=!!g.done;checkbox.setAttribute('aria-label','Complete '+g.text);checkbox.addEventListener('change',()=>{g.done=checkbox.checked;g.finished=g.done?new Date().toISOString():null;save('goals',goalItems);renderGoals();if(g.done)notify('Another step completed.');});const body=node('div','goal-item-body');body.append(node('strong','',g.text));let meta=g.due?'Due '+formatDate(parseDate(g.due)):(g.done?'Completed':'In progress');body.append(node('small','',meta));const actions=node('div','row');let ed=withIcon('','edit','btn btn-quiet btn-small');ed.title='Edit goal';ed.setAttribute('aria-label','Edit goal');ed.onclick=()=>{let txt=prompt('Edit goal',g.text);if(txt===null)return;txt=txt.trim();if(!txt)return;g.text=txt;save('goals',goalItems);renderGoals();};let del=withIcon('','trash','btn btn-quiet btn-small');del.title='Delete goal';del.setAttribute('aria-label','Delete goal');del.onclick=()=>{if(!confirm('Remove this goal?'))return;goalItems=goalItems.filter(x=>x.id!==g.id);save('goals',goalItems);renderGoals();};actions.append(ed,del);row.append(node('span','sort-grip'),checkbox,body,actions);holdToReorder(row,list,keys=>{goalItems.forEach(item=>item.sortOrder=keys.indexOf(item.id));save('goals',goalItems);renderGoals();});list.append(row);});}
+ sorted.forEach(g=>{const row=node('div','goal-item reorder-item'+(g.done?' done':'')),checkbox=node('input');row.dataset.sortKey=g.id;checkbox.type='checkbox';checkbox.checked=!!g.done;checkbox.setAttribute('aria-label','Complete '+g.text);checkbox.addEventListener('change',()=>{g.done=checkbox.checked;g.finished=g.done?new Date().toISOString():null;save('goals',goalItems);renderGoals();if(g.done)notify('Another step completed.');});const body=node('div','goal-item-body');body.append(node('strong','',g.text));let meta=g.due?'Due '+formatDate(parseDate(g.due)):(g.done?'Completed':'In progress');body.append(node('small','',meta));const actions=node('div','row');let ed=withIcon('','edit','btn btn-quiet btn-small');ed.title='Edit goal';ed.setAttribute('aria-label','Edit goal');ed.onclick=()=>{row.classList.add('is-editing');const input=node('input','field');input.value=g.text;input.maxLength=200;input.setAttribute('aria-label','Goal name');const saveButton=button('Save','btn btn-primary btn-small'),cancelButton=button('Cancel','btn btn-outline btn-small');const saveEdit=()=>{const text=input.value.trim();if(!text){input.focus();return;}g.text=text;save('goals',goalItems);renderGoals();};saveButton.onclick=saveEdit;cancelButton.onclick=renderGoals;input.addEventListener('keydown',event=>{if(event.key==='Enter')saveEdit();if(event.key==='Escape')renderGoals();});body.replaceChildren(input);actions.replaceChildren(saveButton,cancelButton);input.focus();input.select();};let del=withIcon('','trash','btn btn-quiet btn-small');del.title='Delete goal';del.setAttribute('aria-label','Delete goal');del.onclick=()=>{if(!confirm('Remove this goal?'))return;goalItems=goalItems.filter(x=>x.id!==g.id);save('goals',goalItems);renderGoals();};actions.append(ed,del);row.append(node('span','sort-grip'),checkbox,body,actions);holdToReorder(row,list,keys=>{goalItems.forEach(item=>item.sortOrder=keys.indexOf(item.id));save('goals',goalItems);renderGoals();});list.append(row);});}
 $('goalForm').addEventListener('submit',e=>{e.preventDefault();const name=$('newGoal').value.trim();if(!name)return;goalItems.push({id:uid(),text:name,done:false,due:$('goalDue').value||'',created:new Date().toISOString(),sortOrder:goalItems.some(x=>x.sortOrder!=null)?Math.max(...goalItems.map(x=>x.sortOrder??-1))+1:null});save('goals',goalItems);$('newGoal').value='';$('goalDue').value='';renderGoals();notify('Goal added.');});
 
 // Goal-aware random affirmations.
@@ -1185,5 +1256,6 @@ if(cloud.config.remember){const savedToken=localStorage.getItem(CLOUD_TOKEN_KEY)
 </script>
 <script src="food-core.js"></script>
 <script src="food.js"></script>
+<script>if(pageNames.includes(location.hash.slice(1)))navigate(location.hash.slice(1),false);</script>
 </body>
 </html>

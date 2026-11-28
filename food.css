@@ -13,3 +13,11 @@
 .food-product-main[role=button]{cursor:pointer}.food-product-main[role=button]:focus-visible{outline:2px solid #e7f2ff;outline-offset:3px;border-radius:4px}.food-product-macros{font-variant-numeric:tabular-nums;color:#d1e3f8!important}.food-product-actions .btn{min-height:38px}
 .food-product-form{display:grid;gap:15px}.food-optional-fields{border-top:1px solid #ffffff36;padding-top:12px}.food-optional-fields summary{cursor:pointer;color:#dceaff;font-size:13px;font-weight:600;padding:8px 0;min-height:38px}.food-optional-fields summary:focus-visible{outline:2px solid #e8f3ff}.food-optional-fields .food-form-grid{margin-top:11px}.food-product-actions-footer{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 20px;background:#15223af2;border-top:1px solid #ffffff30;z-index:1}.food-product-actions-footer .btn{min-height:42px}
 @media(max-width:700px){.food-product-actions-footer{bottom:-16px;margin:0 -16px -16px;padding:12px 16px 16px}.food-product-actions-footer .btn-primary{flex:1}}
+.food-meal-empty .food-meal-head .btn,.food-meal-head .btn{border:1px solid rgba(225,239,255,.42);background:rgba(225,239,255,.13);color:#f0f6ff;min-height:40px;padding:8px 12px}
+.food-meal-head .btn:hover{background:rgba(225,239,255,.23);border-color:rgba(245,251,255,.7)}
+.food-datebar .btn,.food-tabs .btn{border-color:rgba(223,238,255,.34);background:rgba(221,237,255,.085)}
+.food-tabs .btn{min-height:42px;font-size:12px}
+.food-datebar .btn:hover,.food-tabs .btn:hover{background:rgba(221,237,255,.18)}
+.food-datebar #foodToday{color:#e2efff}
+@media(max-width:700px){.mobile-nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;border-radius:18px 18px 0 0;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px max(7px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-right))}.mobile-nav button{min-height:55px;padding:6px 2px;gap:4px;font-size:10px;font-weight:620}.mobile-nav button svg{width:20px;height:20px}.food-datebar{gap:6px}.food-datebar .btn{min-width:40px}.food-tabs{scrollbar-width:thin;scrollbar-color:#a9c3e5 transparent}}
+@media(max-width:360px){.mobile-nav button{font-size:9px}.mobile-nav button svg{width:19px;height:19px}}
