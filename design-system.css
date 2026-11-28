@@ -1,0 +1,220 @@
+/* ASCEND's shared visual rules. Keep page-specific treatments in index.html/food.css. */
+:root {
+  --font-ui: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-body: 14px;
+  --text-control: 13px;
+  --text-section: 20px;
+  --text-page: clamp(34px, 4.2vw, 54px);
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+  --leading-relaxed: 1.65;
+  --tracking-tight: -.03em;
+  --tracking-label: .08em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --radius-input: 12px;
+  --radius-control: 12px;
+  --radius-item: 14px;
+  --radius-card: 20px;
+  --radius-hero: 24px;
+  --icon-small: 16px;
+  --icon-standard: 20px;
+  --icon-large: 28px;
+  --control-height: 44px;
+  --panel-padding: 24px;
+  --page-gap: 20px;
+  --summary-card-min-width: 220px;
+  --workout-tab-min-width: 104px;
+  --content-width: 1380px;
+}
+
+body, button, input, select, textarea {font-family: var(--font-ui)}
+body {font-size: var(--text-body); line-height: var(--leading-body)}
+.page, .topbar {max-width: var(--content-width)}
+.page-head {margin-bottom: var(--space-6)}
+.page-head h1, .food-top h1 {
+  font-size: var(--text-page);
+  font-weight: var(--weight-heavy);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+}
+.page-head h1 {margin: 0}
+.food-top {align-items: center; margin-bottom: var(--space-6)}
+.food-top h1 {margin: 0}
+.page-kicker, .sidebar-section-label, .micro, .daily-overview-title,
+.panel-header h2, .stat label, .daily-form label, .sets-header {
+  letter-spacing: var(--tracking-label);
+}
+.page-kicker {margin-bottom: var(--space-2)}
+.nav-btn, .workout-tab span, .daily-item-body strong, .goal-item strong,
+.food-meal-head h2, .food-product-main strong {font-weight: var(--weight-bold)}
+.panel, .daily-section, .food-panel {padding: var(--panel-padding); border-radius: var(--radius-card)}
+.panel {margin-bottom: var(--page-gap)}
+.glass.daily-primary, .goal-hero, .affirm-card {border-radius: var(--radius-hero)}
+.daily-primary {min-height: 0; padding: var(--panel-padding)}
+.daily-list-title {gap: var(--space-4); margin-bottom: var(--space-4); padding-bottom: var(--space-4)}
+.daily-list-title h2, .workout-head h2 {font-size: var(--text-section); line-height: var(--leading-tight)}
+.daily-primary .daily-overview {border-radius: var(--radius-card); padding: var(--space-5)}
+.daily-primary .daily-empty {min-height: 128px}
+.daily-item, .goal-item, .food-entry {border-radius: var(--radius-item); padding: var(--space-4)}
+.cols, .fitness-hero {gap: var(--space-4)}
+.stat {border-radius: var(--radius-card); padding: var(--space-5)}
+.goal-hero {padding: var(--panel-padding); margin-bottom: var(--space-4)}
+.goal-hero h2 {line-height: 1.3}
+.goal-empty .empty, .journal-list .empty {padding: var(--space-5) var(--space-3)}
+.goal-list, .journal-form {gap: var(--space-3)}
+.affirm-layout {max-width: 1000px}
+#page-affirmations .affirm-card {min-height: 0; padding: var(--space-8) var(--space-10)}
+.affirm-text {line-height: 1.35}
+.affirm-controls {gap: var(--space-3); margin-top: var(--space-4)}
+.exercise {border-radius: var(--radius-card); padding: var(--space-4)}
+.workout-plan-manager {border-radius: var(--radius-item)}
+.workout-tabs {gap: var(--space-2)}
+.workout-tab {border-radius: var(--radius-control); min-width: var(--workout-tab-min-width)}
+.food-datebar {gap: var(--space-2); margin-bottom: var(--space-4)}
+.food-summary {grid-template-columns: minmax(var(--summary-card-min-width), 1.25fr) repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4)}
+.food-cal-card, .food-macro-card {border-radius: var(--radius-card); padding: var(--space-5)}
+.food-tabs {gap: var(--space-2); margin: var(--space-3) 0 var(--space-4)}
+.food-meal {margin-bottom: var(--space-3)}
+.food-meal-empty {padding: var(--space-4)}
+.food-log-preview {border-radius: var(--radius-item)}
+
+.btn, .field, .food-datebar .btn, .food-tabs .btn,
+.food-quantity-chip, .food-category-chip {
+  border-radius: var(--radius-control);
+  min-height: var(--control-height);
+  font-size: var(--text-control);
+  line-height: var(--leading-tight);
+}
+.btn {gap: var(--space-2); padding: 10px 14px; font-weight: var(--weight-bold)}
+.btn-small {min-height: 40px; padding: 8px 10px; font-size: var(--text-sm)}
+.field {padding: 10px 12px; line-height: var(--leading-body)}
+.btn svg {width: var(--icon-small); height: var(--icon-small)}
+.nav-btn svg, .mobile-nav button svg {width: var(--icon-standard); height: var(--icon-standard)}
+.empty svg, .daily-empty svg {width: var(--icon-large); height: var(--icon-large)}
+.panel-header h2, .food-meal-head h2 {line-height: var(--leading-tight)}
+.panel-header h2 {font-size: var(--text-sm)}
+.empty, .food-attribution, .daily-empty small {line-height: var(--leading-relaxed)}
+.food-cal-copy small, .food-macro-card small, .stat label,
+.daily-primary .daily-stat .daily-stat-label {font-size: var(--text-xs)}
+.food-cal-copy span, .food-macro-card span, .stat small,
+.daily-list-title span, .goal-item small, .food-product-main small {font-size: var(--text-sm)}
+.food-macro-card strong {margin: var(--space-3) 0 var(--space-2)}
+.daily-manage-toggle {min-height: 40px; font-size: var(--text-sm)}
+.daily-icon-btn, .food-stepper {min-width: 40px; min-height: 40px}
+.workout-plan-manager > summary {min-height: var(--control-height); font-size: var(--text-control)}
+.sets-header, .set-label, .prev-set {font-size: var(--text-xs)}
+.topbar-button {min-height: 36px; border-radius: var(--radius-control)}
+.mobile-nav button {line-height: var(--leading-tight)}
+
+@media (min-width: 901px) {
+  .daily-primary .daily-overview {grid-row: 1 / span 2; align-self: start; gap: var(--space-2); padding: var(--space-4)}
+  .daily-primary .daily-stats {flex: none}
+  .daily-primary .daily-stat, .daily-primary .daily-stat:nth-child(2) {padding: 7px 0}
+  .daily-primary .daily-manage-toggle {margin-top: var(--space-2)}
+}
+
+@media (max-width: 900px) {
+  :root {--panel-padding: 20px; --text-page: 34px}
+  .daily-primary {grid-template-columns: minmax(0, 1fr); gap: 0}
+  .daily-list-title, .daily-primary .daily-list, .daily-primary .daily-manage,
+  .daily-primary .daily-overview {grid-column: 1; grid-row: auto}
+  .daily-primary .daily-overview {
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    align-self: auto;
+  }
+  .daily-primary .daily-stats {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3)}
+  .daily-primary .daily-stat, .daily-primary .daily-stat:nth-child(2) {
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+    padding: 0; border: 0;
+  }
+  .daily-primary .daily-stat .daily-stat-value {order: 0; font-size: 22px}
+  .daily-primary .daily-stat .daily-stat-label {order: 1}
+  .daily-primary .daily-manage-toggle {margin-top: var(--space-3)}
+  .food-summary {grid-template-columns: repeat(3, minmax(0, 1fr))}
+  .food-cal-card {grid-column: 1 / -1}
+}
+
+@media (max-width: 700px) {
+  :root {--panel-padding: 16px; --text-page: clamp(29px, 8vw, 34px); --page-gap: 16px}
+  body {padding-bottom: calc(88px + env(safe-area-inset-bottom))}
+  .main {padding: 20px 16px var(--space-6)}
+  .topbar {margin-bottom: var(--space-5)}
+  .page-head, .food-top {margin-bottom: var(--space-5)}
+  .page-head h1, .food-top h1, .daily-page-head h1 {font-size: var(--text-page); line-height: 1.08; margin: 0}
+  .page-kicker {font-size: var(--text-xs); margin-bottom: var(--space-2)}
+  .daily-page-head {align-items: center}
+  .daily-add-button {min-height: var(--control-height); font-size: var(--text-sm); padding: 8px 10px}
+  .daily-primary {padding: var(--panel-padding); min-height: 0}
+  .daily-list-title {align-items: center}
+  .daily-list-title h2 {font-size: 18px}
+  .daily-list-title span {font-size: var(--text-xs)}
+  .daily-primary .daily-overview {
+    padding: 0 0 var(--space-4); margin: 0 0 var(--space-4);
+    border: 0; border-bottom: 1px solid rgba(233,244,255,.18);
+    border-radius: 0; background: none;
+  }
+  .daily-primary .daily-stats {gap: var(--space-2)}
+  .daily-primary .daily-stat .daily-stat-label {font-size: var(--text-xs); line-height: 1.3}
+  .daily-primary .daily-manage-toggle {margin-top: var(--space-3); margin-left: 0}
+  .daily-item {gap: var(--space-2); padding: var(--space-3)}
+  .daily-check {min-width: 40px; min-height: 40px}
+  .panel, .daily-section, .food-panel {padding: var(--panel-padding)}
+  .cols {gap: var(--page-gap)}
+  .cols > .panel {margin-bottom: 0}
+  .fitness-hero {gap: var(--space-2)}
+  .stat {padding: var(--space-3)}
+  .stat label {font-size: var(--text-xs); line-height: 1.25}
+  .stat small {font-size: var(--text-xs)}
+  .workout-tabs {padding-bottom: var(--space-3); margin-bottom: var(--space-3); scrollbar-width: thin; scrollbar-color: #a9c3e5 transparent}
+  .workout-tabs::after {content: ''; min-width: var(--space-2); flex: none}
+  .workout-tab {min-height: var(--control-height)}
+  .sets-header, .set-label, .prev-set {font-size: var(--text-xs)}
+  .exercise {padding: var(--space-3)}
+  .food-datebar {gap: var(--space-2)}
+  .food-summary {gap: var(--space-2)}
+  .food-cal-card {padding: var(--space-4)}
+  .food-macro-card {padding: var(--space-3)}
+  .food-cal-copy small, .food-macro-card small {font-size: var(--text-xs); letter-spacing: .04em}
+  .food-macro-card strong {font-size: 18px}
+  .food-tabs {margin: var(--space-4) 0}
+  .food-tabs, .workout-tabs {
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 16px), transparent 100%);
+  }
+  .food-product:has(.food-product-actions .btn:nth-child(3)) {flex-wrap: wrap}
+  .food-product:has(.food-product-actions .btn:nth-child(3)) .food-product-main {flex-basis: 100%}
+  .food-product:has(.food-product-actions .btn:nth-child(3)) .food-product-actions {
+    width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2);
+  }
+  .food-meal-empty {padding: var(--space-3) var(--space-4)}
+  .food-meal-head h2 {font-size: 16px}
+  #page-affirmations .affirm-layout {min-height: 0}
+  #page-affirmations .affirm-card {flex: none; min-height: 0; padding: var(--space-6) var(--space-5)}
+  .affirm-controls {margin-top: var(--space-3)}
+  .mobile-nav {grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px}
+  .mobile-nav button {min-height: 56px; font-size: 10px}
+  input, select, textarea, .field, .cloud-input, .cloud-select,
+  .daily-form input, .daily-form select, .set-row .field,
+  .exercise-title-row .field {font-size: 16px}
+}
+
+@media (max-width: 360px) {
+  .daily-page-head h1 {font-size: 27px}
+  .daily-add-button {font-size: var(--text-xs)}
+  .daily-primary .daily-stats {gap: var(--space-1)}
+  .mobile-nav button {font-size: 10px}
+}
